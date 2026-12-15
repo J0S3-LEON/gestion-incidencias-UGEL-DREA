@@ -11,5 +11,5 @@
     "types": ["@cloudflare/workers-types", "@cloudflare/vitest-plugin/types"],
     "tsBuildInfoFile": "./node_modules/.tmp/test.tsbuildinfo"
   },
-  "include": ["test", "worker"]
+  "include": ["test", "worker", "src/lib/csv.ts"]
 }

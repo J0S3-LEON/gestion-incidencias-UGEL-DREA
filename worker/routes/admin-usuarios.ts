@@ -94,12 +94,12 @@ export const adminUsuarios = new Hono<AppEnv>()
     let institucionId: number | null = null;
     if (rol === "DIRECTOR") {
       const ie = await db
-        .prepare("SELECT id FROM institucion WHERE id = ?1 AND ugel_id = ?2")
+        .prepare("SELECT id FROM institucion WHERE id = ?1 AND ugel_id = ?2 AND activo = 1")
         .bind(Number(body.institucion_id ?? otro.institucion_id) || 0, ugelId)
         .first<{ id: number }>();
       if (!ie)
         return c.json(
-          { error: "Un director necesita una institución de esa UGEL" },
+          { error: "Un director necesita una institución activa de esa UGEL" },
           400,
         );
       institucionId = ie.id;

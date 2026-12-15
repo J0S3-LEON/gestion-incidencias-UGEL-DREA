@@ -81,3 +81,19 @@ export function rolesAsignables(rol: Rol): Rol[] {
   return [];
 }
 export const NIVELES = ["INICIAL", "PRIMARIA", "SECUNDARIA", "CETPRO", "OTRO"];
+export interface UgelAdmin extends Ugel {
+  codigo: string;
+  instituciones: number;
+  usuarios: number;
+}
+export interface InstitucionAdmin extends Institucion {
+  ugel: string;
+  ugel_codigo: string;
+  activo: number;
+  usuarios: number;
+}
+export interface Area {
+  id: number;
+  nombre: string;
+  activo: number;
+}

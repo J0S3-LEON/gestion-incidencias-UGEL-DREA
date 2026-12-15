@@ -12,11 +12,14 @@ import { Login } from "./components/Login";
 import { Chat } from "./components/Chat";
 import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
 import { Usuarios } from "./components/Usuarios";
+import { Estructura } from "./components/Estructura";
 
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [me, setMe] = useState<Me | null>(null);
-  const [vista, setVista] = useState<"solicitudes" | "usuarios">("solicitudes");
+  const [vista, setVista] = useState<"solicitudes" | "usuarios" | "estructura">(
+    "solicitudes",
+  );
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
@@ -67,12 +70,16 @@ export function App() {
                   >
                     Usuarios
                   </button>
+                  <button
+                    className={vista === "estructura" ? "activo" : "secundario"}
+                    onClick={() => setVista("estructura")}
+                  >
+                    Estructura
+                  </button>
                 </nav>
-                {vista === "solicitudes" ? (
-                  <SolicitudesAcceso yo={u} />
-                ) : (
-                  <Usuarios yo={u} />
-                )}
+                {vista === "solicitudes" && <SolicitudesAcceso yo={u} />}
+                {vista === "usuarios" && <Usuarios yo={u} />}
+                {vista === "estructura" && <Estructura yo={u} />}
               </>
             )}
             <section className="tarjeta">

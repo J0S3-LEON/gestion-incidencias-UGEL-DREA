@@ -17,15 +17,15 @@ Módulos previstos (según la propuesta):
 - [ ] 00-arquitectura-y-nfr
 - [x] 01-solicitud-acceso + ampliación 1.1 (anular, reactivar, revertir, historial, exportar)
 - [x] 02-gestion-usuarios (`02-gestion-usuarios.md`)
-- [ ] 02-estructura-institucional (DREA, UGEL, II.EE., áreas)
-- [ ] 03-servicios
-- [ ] 04-solicitudes-incidencias (+ derivación, historial)
-- [ ] 05-seguimiento-notificaciones
-- [ ] 06-actividades-supervision
-- [ ] 07-evidencias (R2)
-- [ ] 08-reportes-exportacion
-- [ ] 09-asistente-ia
-- [ ] 10-pruebas-de-carga
+- [x] 03-estructura-institucional (`03-estructura-institucional.md`: UGEL, II.EE., áreas, importación CSV)
+- [ ] 04-servicios
+- [ ] 05-solicitudes-incidencias (+ derivación, historial)
+- [ ] 06-seguimiento-notificaciones
+- [ ] 07-actividades-supervision
+- [ ] 08-evidencias (R2)
+- [ ] 09-reportes-exportacion
+- [ ] 10-asistente-ia
+- [ ] 11-pruebas-de-carga
 
 ## Criterios del docente y dónde se cubren
 

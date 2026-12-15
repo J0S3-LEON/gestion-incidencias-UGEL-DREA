@@ -5,10 +5,10 @@ import { requireRol } from "../lib/auth";
 import { auditar } from "../lib/auditoria";
 import { rolesAsignables, rolSinUgel } from "../lib/permisos";
 import { LIMITE_EXPORTACION, leerMotivo } from "../lib/http";
+import { NIVELES, type Nivel } from "../lib/validacion";
 
 const POR_PAGINA = 20;
 const ESTADOS = ["PENDIENTE", "APROBADA", "RECHAZADA", "ANULADA"];
-const NIVELES = ["INICIAL", "PRIMARIA", "SECUNDARIA", "CETPRO", "OTRO"];
 
 interface SolicitudAcceso {
   id: number;
@@ -128,14 +128,16 @@ export const adminAcceso = new Hono<AppEnv>()
     if (rol === "DIRECTOR") {
       if (body.institucion_id) {
         const ie = await db
-          .prepare("SELECT id, ugel_id FROM institucion WHERE id = ?1")
+          .prepare("SELECT id, ugel_id, activo FROM institucion WHERE id = ?1")
           .bind(body.institucion_id)
-          .first<{ id: number; ugel_id: number }>();
+          .first<{ id: number; ugel_id: number; activo: number }>();
         if (!ie || ie.ugel_id !== ugelId)
           return c.json(
             { error: "La institución no pertenece a esa UGEL" },
             400,
           );
+        if (!ie.activo)
+          return c.json({ error: "La institución está inactiva" }, 400);
         institucionId = ie.id;
       } else if (body.nueva_institucion) {
         const { nivel = "", distrito = "" } = body.nueva_institucion;
@@ -144,7 +146,7 @@ export const adminAcceso = new Hono<AppEnv>()
             { error: "La solicitud no trae datos de institución" },
             400,
           );
-        if (!NIVELES.includes(nivel) || distrito.trim().length < 3)
+        if (!NIVELES.includes(nivel as Nivel) || distrito.trim().length < 3)
           return c.json({ error: "Indica nivel y distrito" }, 400);
         const ya = await db
           .prepare("SELECT id FROM institucion WHERE codigo_modular = ?1")

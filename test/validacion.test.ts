@@ -42,3 +42,16 @@ describe("validarSolicitudAcceso (unitaria, spec 01 HU-01.1)", () => {
     );
   });
 });
+
+describe("leerCSV (unitaria, spec 03 HU-03.5)", () => {
+  it("detecta punto y coma, respeta comillas, quita BOM y filas vacías", async () => {
+    const { leerCSV } = await import("../src/lib/csv");
+    const filas = leerCSV(
+      '\uFEFFCodigo_Modular;Nombre;Nivel\r\n0500001;"I.E. ""San Juan""; Anexo";primaria\r\n\r\n0500002;I.E. Dos;INICIAL',
+    );
+    expect(filas).toEqual([
+      { codigo_modular: "0500001", nombre: 'I.E. "San Juan"; Anexo', nivel: "primaria" },
+      { codigo_modular: "0500002", nombre: "I.E. Dos", nivel: "INICIAL" },
+    ]);
+  });
+});

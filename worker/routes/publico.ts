@@ -3,7 +3,7 @@ import type { AppEnv } from "../env";
 import { validarSolicitudAcceso } from "../lib/validacion";
 import { auditar } from "../lib/auditoria";
 
-const CACHE_UGEL = "publico:ugel:v1";
+export const CACHE_UGEL = "publico:ugel:v1";
 
 export const publico = new Hono<AppEnv>()
   // Lista de UGEL para el formulario. Cambia muy poco: caché en KV (1 h) y en el navegador/CDN (5 min).

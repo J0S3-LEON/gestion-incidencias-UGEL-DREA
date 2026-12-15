@@ -69,3 +69,86 @@ export function validarSolicitudAcceso(
     },
   };
 }
+
+// ---- Spec 03: estructura institucional ----
+
+export const NIVELES = [
+  "INICIAL",
+  "PRIMARIA",
+  "SECUNDARIA",
+  "CETPRO",
+  "OTRO",
+] as const;
+export type Nivel = (typeof NIVELES)[number];
+
+export interface InstitucionInput {
+  codigo_modular: string;
+  nombre: string;
+  nivel: Nivel;
+  distrito: string;
+  ugel_id: number;
+}
+
+type Resultado<T> =
+  | { ok: true; data: T }
+  | { ok: false; campos: Record<string, string> };
+
+/** Valida una institución educativa (spec 03, HU-03.3). El nivel se acepta en minúsculas. */
+export function validarInstitucion(body: unknown): Resultado<InstitucionInput> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const campos: Record<string, string> = {};
+  const codigo_modular = txt(b.codigo_modular);
+  const nombre = txt(b.nombre).replace(/\s+/g, " ");
+  const nivel = txt(b.nivel).toUpperCase() as Nivel;
+  const distrito = txt(b.distrito).replace(/\s+/g, " ");
+  const ugel_id = Number(b.ugel_id);
+
+  if (!/^\d{7}$/.test(codigo_modular))
+    campos.codigo_modular = "El código modular debe tener 7 dígitos";
+  if (nombre.length < 3 || nombre.length > 200)
+    campos.nombre = "El nombre debe tener entre 3 y 200 caracteres";
+  if (!NIVELES.includes(nivel)) campos.nivel = "Nivel no válido";
+  if (distrito.length < 3 || distrito.length > 80)
+    campos.distrito = "El distrito debe tener entre 3 y 80 caracteres";
+  if (!Number.isInteger(ugel_id) || ugel_id <= 0)
+    campos.ugel_id = "Selecciona una UGEL";
+
+  if (Object.keys(campos).length) return { ok: false, campos };
+  return {
+    ok: true,
+    data: { codigo_modular, nombre, nivel, distrito, ugel_id },
+  };
+}
+
+/** Valida una UGEL (spec 03, HU-03.1). El código se guarda en mayúsculas. */
+export function validarUgel(
+  body: unknown,
+): Resultado<{ codigo: string; nombre: string; provincia: string }> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const campos: Record<string, string> = {};
+  const codigo = txt(b.codigo).toUpperCase();
+  const nombre = txt(b.nombre).replace(/\s+/g, " ");
+  const provincia = txt(b.provincia).replace(/\s+/g, " ");
+  if (!/^[A-Z0-9-]{3,40}$/.test(codigo))
+    campos.codigo = "Usa de 3 a 40 letras, números o guiones";
+  if (nombre.length < 3 || nombre.length > 100)
+    campos.nombre = "El nombre debe tener entre 3 y 100 caracteres";
+  if (provincia.length < 3 || provincia.length > 80)
+    campos.provincia = "La provincia debe tener entre 3 y 80 caracteres";
+  if (Object.keys(campos).length) return { ok: false, campos };
+  return { ok: true, data: { codigo, nombre, provincia } };
+}
+
+/** Valida el nombre de un área (spec 03, HU-03.6). */
+export function validarArea(body: unknown): Resultado<{ nombre: string }> {
+  const nombre = txt((body as Record<string, unknown> | null)?.nombre).replace(
+    /\s+/g,
+    " ",
+  );
+  if (nombre.length < 3 || nombre.length > 100)
+    return {
+      ok: false,
+      campos: { nombre: "El nombre debe tener entre 3 y 100 caracteres" },
+    };
+  return { ok: true, data: { nombre } };
+}
