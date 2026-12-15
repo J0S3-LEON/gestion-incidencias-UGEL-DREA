@@ -8,6 +8,7 @@ const JWKS = createRemoteJWKSet(
 export interface FirebaseClaims {
   uid: string;
   email: string;
+  emailVerified: boolean;
 }
 
 /** Verifica un ID token de Firebase sin Admin SDK (compatible con Workers). */
@@ -17,5 +18,5 @@ export async function verifyFirebaseToken(token: string, projectId: string): Pro
     audience: projectId,
   });
   if (!payload.sub) throw new Error("Token sin sub");
-  return { uid: payload.sub, email: String(payload.email ?? "") };
+  return { uid: payload.sub, email: String(payload.email ?? ""), emailVerified: payload.email_verified === true };
 }

@@ -20,3 +20,33 @@ input { padding: .55rem; border: 1px solid #c8cdd6; border-radius: 6px; width: 1
 .chat-mensajes .user { align-self: flex-end; background: #1f4e8c; color: #fff; }
 .chat-mensajes .assistant { align-self: flex-start; background: #eef1f5; }
 .chat form { display: flex; gap: .4rem; padding: .6rem; border-top: 1px solid #e2e5ea; }
+.login.ancho { max-width: 560px; }
+.login h2 { margin: .25rem 0; font-size: 1.15rem; }
+.sub, .ayuda { color: #5a6474; margin: 0; }
+.ok { color: #1b6e3a; }
+button.enlace { background: none; color: #1f4e8c; padding: 0; text-decoration: underline; justify-self: start; }
+button.peligro { background: #b3261e; }
+button.activo { background: #1f4e8c; }
+button:disabled { opacity: .55; cursor: not-allowed; }
+hr { border: 0; border-top: 1px solid #e2e5ea; margin: .5rem 0; width: 100%; }
+.acciones-login { display: grid; gap: .5rem; }
+.codigo { font-family: ui-monospace, monospace; font-size: 1.1rem; }
+label { display: grid; gap: .25rem; font-size: .9rem; }
+select, textarea { padding: .55rem; border: 1px solid #c8cdd6; border-radius: 6px; width: 100%; font: inherit; background: #fff; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+.grid2 .col2 { grid-column: 1 / -1; }
+@media (max-width: 560px) { .grid2 { grid-template-columns: 1fr; } }
+small.error { font-size: .8rem; }
+.tarjeta { background: #fff; border-radius: 10px; padding: 1rem; margin-bottom: 1rem; }
+.cabecera { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.cabecera h2 { margin: 0; }
+.tabs, .fila, .paginacion { display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
+.paginacion { justify-content: center; margin-top: .75rem; }
+.tabla-scroll { overflow-x: auto; margin-top: .75rem; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+th, td { text-align: left; padding: .5rem; border-bottom: 1px solid #eef0f3; vertical-align: top; }
+th { color: #5a6474; font-weight: 600; }
+td small { color: #5a6474; }
+.modal-fondo { position: fixed; inset: 0; background: #0006; display: grid; place-items: center; padding: 1rem; z-index: 10; }
+.modal { background: #fff; border-radius: 10px; padding: 1.25rem; width: min(560px, 100%); max-height: 90vh; overflow-y: auto; display: grid; gap: .6rem; }
+.modal h3, .modal p { margin: 0; }

@@ -3,6 +3,7 @@ export interface Env {
   EVIDENCIAS: R2Bucket;
   CACHE: KVNamespace;
   AI: Ai;
+  RL_PUBLICO: RateLimit;
   FIREBASE_PROJECT_ID: string;
   AI_MODEL: string;
 }
