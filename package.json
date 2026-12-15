@@ -17,7 +17,10 @@
     "db:seed:servicios:local": "wrangler d1 execute drea-db --local --file=seed/servicios.sql",
     "db:seed:servicios:remote": "wrangler d1 execute drea-db --remote --file=seed/servicios.sql",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "carga:humo": "k6 run -e ESCENARIO=humo tests/load/publico.js",
+    "carga:normal": "k6 run -e ESCENARIO=carga tests/load/publico.js",
+    "carga:pico": "k6 run -e ESCENARIO=pico tests/load/publico.js"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",

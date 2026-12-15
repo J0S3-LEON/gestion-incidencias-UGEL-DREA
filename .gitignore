@@ -23,3 +23,6 @@ Thumbs.db
 .idea/
 *.log
 .cloudflare/
+
+# Resultados completos de k6 (el resumen .md sí se versiona)
+tests/load/resultados/*.json

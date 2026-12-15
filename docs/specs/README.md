@@ -25,7 +25,7 @@ Módulos previstos (según la propuesta):
 - [x] 08-evidencias (`08-evidencias.md`: adjuntos en R2 para solicitudes y actividades, con validación de firma)
 - [x] 09-reportes-exportacion (`09-reportes-exportacion.md`: indicadores con caché KV, tablero y exportación multihoja)
 - [x] 10-asistente-ia (`10-asistente-ia.md`: chat con contexto propio, sugerencia de servicio, resumen de solicitudes, cuotas)
-- [ ] 11-pruebas-de-carga
+- [x] 11-pruebas-de-carga (`11-pruebas-de-carga.md`: k6 con escenarios humo, carga y pico; umbrales y presupuesto del plan gratuito)
 
 ## Criterios del docente y dónde se cubren
 
