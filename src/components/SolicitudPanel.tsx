@@ -9,6 +9,7 @@ import {
   PlayIcon,
   RotateCcwIcon,
   SendIcon,
+  SparklesIcon,
   StarIcon,
   UserCheckIcon,
   XCircleIcon,
@@ -121,7 +122,7 @@ const ACCION: Record<
     boton: "Conforme, cerrar",
     icono: CheckCircle2Icon,
     variante: "default",
-    exito: "Solicitud cerrada. ¡Gracias por tu calificación!",
+    exito: "Solicitud cerrada",
   },
   reabrir: {
     boton: "No conforme",
@@ -288,6 +289,7 @@ export function SolicitudPanel({
                 />
               )}
 
+              <ResumenIA id={s.id} actualizado={s.actualizado_en} />
               <Evidencias destino={{ solicitud_id: s.id }} onCambio={cargar} />
               {extra?.(s, cargar)}
 
@@ -647,5 +649,46 @@ function Comentar({ id, onHecho }: { id: number; onHecho: () => void }) {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** Spec 10, HU-10.3: resumen de la solicitud generado con IA. */
+function ResumenIA({ id, actualizado }: { id: number; actualizado: string }) {
+  const [resumen, setResumen] = useState<string | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  // Si la solicitud cambia, el resumen anterior ya no vale.
+  useEffect(() => setResumen(null), [id, actualizado]);
+  const pedir = async () => {
+    setOcupado(true);
+    const r = await api(`/asistente/solicitudes/${id}/resumen`, {
+      method: "POST",
+    });
+    setOcupado(false);
+    if (r.ok) setResumen(((await r.json()) as { resumen: string }).resumen);
+    else avisar.error("No se pudo resumir", await errorDe(r));
+  };
+  if (!resumen)
+    return (
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={ocupado}
+        onClick={pedir}
+      >
+        <SparklesIcon /> {ocupado ? "Resumiendo…" : "Resumir con IA"}
+      </Button>
+    );
+  return (
+    <Alert className="border-violet-200 bg-violet-50 text-violet-950">
+      <SparklesIcon />
+      <AlertTitle>Resumen generado con IA</AlertTitle>
+      <AlertDescription className="whitespace-pre-wrap text-violet-950/80">
+        {resumen}
+        <span className="mt-1 block text-xs">
+          Verifica los datos importantes en el historial.
+        </span>
+      </AlertDescription>
+    </Alert>
   );
 }

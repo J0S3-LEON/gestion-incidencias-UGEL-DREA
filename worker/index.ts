@@ -14,6 +14,7 @@ import { notificaciones } from "./routes/notificaciones";
 import { actividades } from "./routes/actividades";
 import { evidencias } from "./routes/evidencias";
 import { reportes } from "./routes/reportes";
+import { asistente } from "./routes/asistente";
 import { enviarRecordatorios } from "./lib/notificaciones";
 import { hoyLima } from "./lib/fechas";
 
@@ -59,6 +60,7 @@ privado.route("/notificaciones", notificaciones);
 privado.route("/actividades", actividades);
 privado.route("/evidencias", evidencias);
 privado.route("/reportes", reportes);
+privado.route("/asistente", asistente);
 app.route("/", privado);
 
 app.onError((err, c) => {

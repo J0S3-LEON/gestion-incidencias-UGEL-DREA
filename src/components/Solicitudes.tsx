@@ -5,6 +5,7 @@ import {
   ListChecksIcon,
   PlusIcon,
   SearchIcon,
+  SparklesIcon,
 } from "lucide-react";
 import { avisar } from "../lib/avisos";
 import { api } from "../lib/api";
@@ -547,6 +548,12 @@ function NuevaSolicitud({
             placeholder="Detalla qué necesitas, desde cuándo ocurre y a quiénes afecta"
           />
         </Campo>
+        <SugerirServicio
+          asunto={f.asunto}
+          descripcion={f.descripcion}
+          actual={f.servicio_id}
+          onUsar={(id) => setF((x) => ({ ...x, servicio_id: String(id) }))}
+        />
       </div>
       {error && (
         <Alert variant="destructive">
@@ -555,5 +562,82 @@ function NuevaSolicitud({
         </Alert>
       )}
     </Modal>
+  );
+}
+
+/** Spec 10, HU-10.2: sugerencia del servicio a partir del texto. El usuario decide si la usa. */
+function SugerirServicio({
+  asunto,
+  descripcion,
+  actual,
+  onUsar,
+}: {
+  asunto: string;
+  descripcion: string;
+  actual: string;
+  onUsar: (id: number) => void;
+}) {
+  const [s, setS] = useState<{
+    servicio_id: number | null;
+    nombre?: string;
+    motivo: string;
+    fuente: "ia" | "reglas";
+  } | null>(null);
+  const [ocupado, setOcupado] = useState(false);
+  const suficiente = `${asunto} ${descripcion}`.trim().length >= 15;
+
+  const pedir = async () => {
+    setOcupado(true);
+    const r = await api("/asistente/sugerir-servicio", {
+      method: "POST",
+      body: JSON.stringify({ asunto, descripcion }),
+    });
+    setOcupado(false);
+    if (r.ok) setS(await r.json());
+    else avisar.error("No se pudo sugerir", await errorDe(r));
+  };
+
+  return (
+    <div className="flex flex-col gap-2 rounded-lg border border-dashed p-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm text-muted-foreground">
+          ¿No sabes qué servicio elegir? Describe el pedido y te sugerimos uno.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          disabled={!suficiente || ocupado}
+          onClick={pedir}
+        >
+          <SparklesIcon /> {ocupado ? "Analizando…" : "Sugerir servicio"}
+        </Button>
+      </div>
+      {s && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/50 px-3 py-2 text-sm">
+          <div className="min-w-0">
+            <p className="font-medium">
+              {s.servicio_id ? s.nombre : "Sin coincidencia clara"}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {s.motivo}
+              {s.fuente === "reglas" && " (por palabras clave)"}
+            </p>
+          </div>
+          {s.servicio_id &&
+            (String(s.servicio_id) === actual ? (
+              <Badge variant="secondary">Seleccionado</Badge>
+            ) : (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => onUsar(s.servicio_id!)}
+              >
+                Usar este servicio
+              </Button>
+            ))}
+        </div>
+      )}
+    </div>
   );
 }

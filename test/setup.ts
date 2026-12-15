@@ -10,6 +10,23 @@ vi.mock("../worker/lib/firebase-auth", () => ({
   },
 }));
 
+// Workers AI no corre en pruebas (es remoto): el módulo se simula y cada prueba
+// controla la respuesta con globalThis.__ia. Por defecto falla, como si la IA no estuviera.
+const sinIA = async () => {
+  throw new Error("IA no disponible en pruebas");
+};
+const g = globalThis as unknown as {
+  __ia: {
+    texto: (...a: unknown[]) => Promise<unknown>;
+    stream: (...a: unknown[]) => Promise<unknown>;
+  };
+};
+g.__ia = { texto: vi.fn(sinIA), stream: vi.fn(sinIA) };
+vi.mock("../worker/lib/ia", () => ({
+  generarTexto: (...a: unknown[]) => g.__ia.texto(...a),
+  generarStream: (...a: unknown[]) => g.__ia.stream(...a),
+}));
+
 const e = env as unknown as {
   DB: D1Database;
   TEST_MIGRATIONS: Parameters<typeof applyD1Migrations>[1];

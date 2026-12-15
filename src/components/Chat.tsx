@@ -15,6 +15,7 @@ import {
 type Msg = { role: "user" | "assistant"; content: string };
 
 const SUGERENCIAS = [
+  "¿Cómo van mis solicitudes?",
   "¿Cómo registro una incidencia?",
   "¿Qué plazo tiene una constancia de trabajo?",
   "¿Cómo activo mi cuenta?",
@@ -48,7 +49,11 @@ export function Chat({
         method: "POST",
         body: JSON.stringify({ messages: nuevos }),
       });
-      if (!res.ok || !res.body) throw new Error();
+      if (!res.ok || !res.body) {
+        // 429 (cuota por hora) y otros errores traen un mensaje para mostrar.
+        const j = (await res.json().catch(() => ({}))) as { error?: string };
+        throw new Error(j.error ?? "");
+      }
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
       let respuesta = "";
@@ -70,12 +75,14 @@ export function Chat({
           }
         }
       }
-    } catch {
+    } catch (e) {
       setMensajes([
         ...nuevos,
         {
           role: "assistant",
-          content: "No pude responder ahora. Intenta de nuevo.",
+          content:
+            (e as Error).message ||
+            "No pude responder ahora. Intenta de nuevo.",
         },
       ]);
     } finally {
@@ -113,8 +120,9 @@ export function Chat({
             {mensajes.length === 0 && (
               <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Hola, ¿en qué te ayudo? Puedes empezar con una de estas
-                  preguntas:
+                  Hola, ¿en qué te ayudo? Conozco el catálogo de servicios y tus
+                  solicitudes abiertas; menciona un código (SOL-…) para ver su
+                  detalle.
                 </p>
                 {SUGERENCIAS.map((s) => (
                   <Button
