@@ -6,10 +6,12 @@ import { ROL_LABEL, type Me } from "./lib/tipos";
 import { Login } from "./components/Login";
 import { Chat } from "./components/Chat";
 import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
+import { Usuarios } from "./components/Usuarios";
 
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [me, setMe] = useState<Me | null>(null);
+  const [vista, setVista] = useState<"solicitudes" | "usuarios">("solicitudes");
 
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
@@ -34,7 +36,15 @@ export function App() {
       <main>
         {!u ? <SinAcceso user={user} /> : (
           <>
-            {(u.rol === "ADMIN" || u.rol === "DREA" || u.rol === "UGEL") && <SolicitudesAcceso yo={u} />}
+            {(u.rol === "ADMIN" || u.rol === "DREA" || u.rol === "UGEL") && (
+              <>
+                <nav className="tabs nav">
+                  <button className={vista === "solicitudes" ? "activo" : "secundario"} onClick={() => setVista("solicitudes")}>Solicitudes de acceso</button>
+                  <button className={vista === "usuarios" ? "activo" : "secundario"} onClick={() => setVista("usuarios")}>Usuarios</button>
+                </nav>
+                {vista === "solicitudes" ? <SolicitudesAcceso yo={u} /> : <Usuarios yo={u} />}
+              </>
+            )}
             <section className="tarjeta"><p className="ayuda">Próximamente: solicitudes e incidencias, seguimiento, actividades y reportes.</p></section>
           </>
         )}

@@ -15,8 +15,8 @@ Plantilla por módulo (`NN-modulo.md`):
 Módulos previstos (según la propuesta):
 
 - [ ] 00-arquitectura-y-nfr
-- [x] 01-solicitud-acceso (spec: `01-solicitud-acceso.md`, pruebas: `test/`)
-- [ ] 01b-gestion-usuarios-roles
+- [x] 01-solicitud-acceso + ampliación 1.1 (anular, reactivar, revertir, historial, exportar)
+- [x] 02-gestion-usuarios (`02-gestion-usuarios.md`)
 - [ ] 02-estructura-institucional (DREA, UGEL, II.EE., áreas)
 - [ ] 03-servicios
 - [ ] 04-solicitudes-incidencias (+ derivación, historial)

@@ -6,6 +6,7 @@ import { chat } from "./routes/chat";
 import { publico } from "./routes/publico";
 import { adminAcceso } from "./routes/admin-acceso";
 import { catalogos } from "./routes/catalogos";
+import { adminUsuarios } from "./routes/admin-usuarios";
 
 const app = new Hono<AppEnv>().basePath("/api");
 
@@ -23,6 +24,7 @@ privado.get("/me", (c) => c.json({ uid: c.get("uid"), email: c.get("email"), usu
 privado.route("/chat", chat);
 privado.route("/catalogos", catalogos);
 privado.route("/admin/solicitudes-acceso", adminAcceso);
+privado.route("/admin/usuarios", adminUsuarios);
 app.route("/", privado);
 
 app.onError((err, c) => {

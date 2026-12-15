@@ -74,3 +74,33 @@ Los errores se devuelven como `{ error: string, campos?: Record<string,string> }
 - Avisar por correo al solicitante cuando su solicitud se aprueba o rechaza (se hará en el módulo 05 de notificaciones).
 - Validar el DNI contra RENIEC.
 - CAPTCHA (Turnstile). Se puede agregar sin cambiar la API.
+
+---
+
+## Ampliación 1.1 · Anular, reactivar, revertir, historial y exportar (2026-12-15)
+
+**HU-01.6 Anular.** Como responsable, quiero anular una solicitud PENDIENTE que no corresponde (spam, duplicada o de prueba).
+- El motivo es obligatorio y la solicitud pasa a ANULADA.
+- Se anula en vez de borrar, para conservar la trazabilidad (requerimiento no funcional: "historial de cambios y operaciones"). Una anulación es reversible.
+
+**HU-01.7 Reactivar.** Como responsable, quiero volver a PENDIENTE una solicitud RECHAZADA o ANULADA por error (por ejemplo, un error de verificación).
+- El motivo es obligatorio.
+- Si el mismo correo ya tiene otra solicitud PENDIENTE o un usuario activo, responde 409.
+
+**HU-01.8 Revertir una aprobación.** Como responsable, quiero deshacer una aprobación equivocada.
+- La solicitud vuelve a PENDIENTE y el usuario creado se **desactiva**: no se borra, para conservar su historial.
+- Si después se vuelve a aprobar, se reactiva ese mismo usuario con el rol nuevo.
+- Nadie puede revertir la aprobación de su propia cuenta.
+
+**HU-01.9 Historial.** Cada solicitud muestra quién hizo qué y cuándo (registrar, aprobar, rechazar, anular, reactivar, revertir), con sus motivos. Los datos salen de `auditoria`.
+
+**HU-01.10 Exportar.** La bandeja se puede exportar a Excel y PDF con el filtro de estado activo, hasta 5 000 filas. El alcance por rol es el mismo de la lista (un UGEL solo exporta lo suyo).
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| POST | `/api/admin/solicitudes-acceso/:id/anular` | `{ motivo }` · solo desde PENDIENTE |
+| POST | `/api/admin/solicitudes-acceso/:id/reabrir` | `{ motivo }` · desde RECHAZADA, ANULADA o APROBADA (en ese caso, revierte la aprobación) |
+| GET | `/api/admin/solicitudes-acceso/:id/historial` | Eventos de auditoría |
+| GET | `/api/admin/solicitudes-acceso/exportar?estado=` | Filas para exportar (`estado=TODOS` permitido) |
+
+Modelo de datos: `migrations/0003_solicitud_acceso_anulada.sql` agrega el estado ANULADA. Como SQLite no permite cambiar un `CHECK`, la tabla se reconstruye.

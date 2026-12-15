@@ -50,3 +50,15 @@ td small { color: #5a6474; }
 .modal-fondo { position: fixed; inset: 0; background: #0006; display: grid; place-items: center; padding: 1rem; z-index: 10; }
 .modal { background: #fff; border-radius: 10px; padding: 1.25rem; width: min(560px, 100%); max-height: 90vh; overflow-y: auto; display: grid; gap: .6rem; }
 .modal h3, .modal p { margin: 0; }
+.tabs { margin-top: .5rem; }
+.nav { margin: 0 0 1rem; }
+.filtros { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: .5rem; margin-top: .75rem; }
+@media (max-width: 760px) { .filtros { grid-template-columns: 1fr 1fr; } }
+tr.inactivo td { color: #8a93a3; }
+.estado { display: inline-block; padding: .15rem .5rem; border-radius: 999px; font-size: .78rem; font-weight: 600; }
+.estado.pendiente { background: #fff4d6; color: #7a5a00; }
+.estado.aprobada { background: #dcf3e4; color: #1b6e3a; }
+.estado.rechazada { background: #fde2e0; color: #9b1c14; }
+.estado.anulada { background: #eceef1; color: #4b5563; }
+.historial { margin: 0; padding-left: 1.1rem; display: grid; gap: .4rem; font-size: .88rem; }
+.modal h4 { margin: 0; }
