@@ -36,6 +36,7 @@ import { Servicios } from "./components/Servicios";
 import { Solicitudes, type VistaBandeja } from "./components/Solicitudes";
 import { Notificaciones } from "./components/Notificaciones";
 import { Seguimiento } from "./components/Seguimiento";
+import { Actividades } from "./components/Actividades";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -76,9 +77,20 @@ import {
 import { Spinner } from "@/components/ui/spinner";
 
 type Vista =
-  "inicio" | "solicitudes" | "servicios" | "acceso" | "usuarios" | "estructura";
+  | "inicio"
+  | "solicitudes"
+  | "actividades"
+  | "servicios"
+  | "acceso"
+  | "usuarios"
+  | "estructura";
 /** Vistas del grupo General del menú; el resto va en Administración. */
-const GENERALES: Vista[] = ["inicio", "solicitudes", "servicios"];
+const GENERALES: Vista[] = [
+  "inicio",
+  "solicitudes",
+  "actividades",
+  "servicios",
+];
 const GESTORES: Rol[] = ["ADMIN", "DREA", "UGEL"];
 
 const VISTAS: Record<
@@ -102,6 +114,12 @@ const VISTAS: Record<
     menu: "Solicitudes",
     sub: "Registra pedidos, deriva y sigue su atención hasta el cierre",
     icono: FileTextIcon,
+  },
+  actividades: {
+    titulo: "Actividades de supervisión",
+    menu: "Actividades",
+    sub: "Visitas, capacitaciones, reuniones y asistencias técnicas con sus compromisos",
+    icono: CalendarCheckIcon,
   },
   servicios: {
     titulo: "Catálogo de servicios",
@@ -263,6 +281,13 @@ export function App() {
                   texto="Solicitudes"
                 />
                 <ItemMenu
+                  v="actividades"
+                  actual={actual}
+                  ir={ir}
+                  icono={CalendarCheckIcon}
+                  texto="Actividades"
+                />
+                <ItemMenu
                   v="servicios"
                   actual={actual}
                   ir={ir}
@@ -347,6 +372,13 @@ export function App() {
           {actual === "usuarios" && <Usuarios yo={u} />}
           {actual === "estructura" && <Estructura yo={u} />}
           {actual === "servicios" && <Servicios yo={u} />}
+          {actual === "actividades" && (
+            <Actividades
+              yo={u}
+              abrir={abrir}
+              onAbierta={() => setAbrir(null)}
+            />
+          )}
           {actual === "solicitudes" && (
             <Solicitudes
               key={bandeja ?? ""}
@@ -453,11 +485,6 @@ function MenuUsuario({ u, email }: { u: Usuario; email: string }) {
 
 const MODULOS_FUTUROS: { titulo: string; texto: string; icono: LucideIcon }[] =
   [
-    {
-      titulo: "Actividades de supervisión",
-      texto: "Visitas, capacitaciones y asistencias técnicas con evidencias.",
-      icono: CalendarCheckIcon,
-    },
     {
       titulo: "Reportes",
       texto: "Indicadores por UGEL, institución y área, exportables.",
@@ -607,6 +634,12 @@ function Inicio({
             titulo="Solicitudes e incidencias"
             texto="Registra trámites, consultas e incidencias y sigue su atención."
             onClick={() => ir("solicitudes")}
+          />
+          <TarjetaModulo
+            icono={CalendarCheckIcon}
+            titulo="Actividades de supervisión"
+            texto="Visitas, capacitaciones y asistencias técnicas con sus compromisos."
+            onClick={() => ir("actividades")}
           />
           <TarjetaModulo
             icono={ListChecksIcon}

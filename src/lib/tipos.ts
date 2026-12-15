@@ -226,3 +226,63 @@ export interface SolicitudDetalle extends SolicitudItem {
   acciones: AccionSolicitud[];
   puede_comentar: boolean;
 }
+
+export type TipoActividad =
+  "VISITA" | "CAPACITACION" | "REUNION" | "ASISTENCIA_TECNICA";
+export const TIPOS_ACTIVIDAD: TipoActividad[] = [
+  "VISITA",
+  "CAPACITACION",
+  "REUNION",
+  "ASISTENCIA_TECNICA",
+];
+export const TIPO_ACTIVIDAD_LABEL: Record<TipoActividad, string> = {
+  VISITA: "Visita",
+  CAPACITACION: "Capacitación",
+  REUNION: "Reunión",
+  ASISTENCIA_TECNICA: "Asistencia técnica",
+};
+export type EstadoActividad = "PROGRAMADA" | "EJECUTADA" | "CANCELADA";
+export const ESTADO_ACTIVIDAD_LABEL: Record<EstadoActividad, string> = {
+  PROGRAMADA: "Programada",
+  EJECUTADA: "Ejecutada",
+  CANCELADA: "Cancelada",
+};
+export interface ActividadItem {
+  id: number;
+  tipo: TipoActividad;
+  titulo: string;
+  objetivo: string | null;
+  estado: EstadoActividad;
+  fecha_programada: string;
+  fecha_ejecucion: string | null;
+  participantes: number | null;
+  ugel_id: number | null;
+  ugel: string | null;
+  institucion_id: number | null;
+  institucion: string | null;
+  codigo_modular: string | null;
+  responsable_id: number;
+  responsable: string;
+  solicitud_id: number | null;
+  solicitud_codigo: string | null;
+  creado_en: string;
+  compromisos_total: number;
+  compromisos_cumplidos: number;
+}
+export interface Compromiso {
+  id: number;
+  descripcion: string;
+  responsable: string | null;
+  fecha_limite: string | null;
+  cumplido: number;
+  cumplido_en: string | null;
+}
+export interface ActividadDetalle extends ActividadItem {
+  resultados: string | null;
+  motivo_cancelacion: string | null;
+  actualizado_en: string | null;
+  creado_por: string | null;
+  compromisos: Compromiso[];
+  puede_gestionar: boolean;
+  hoy: string;
+}

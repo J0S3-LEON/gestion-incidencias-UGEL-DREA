@@ -178,3 +178,24 @@ export async function enviarRecordatorios(db: D1Database, hoy: string) {
   ]);
   return (porVencer.meta.changes ?? 0) + (vencidas.meta.changes ?? 0);
 }
+
+/** Aviso genérico a usuarios activos que cumplen `condicion` (alias `u`), excepto quien actúa. */
+export function avisar(
+  db: D1Database,
+  a: {
+    condicion: string;
+    params: unknown[];
+    mensaje: string;
+    enlace: string;
+    tipo: string;
+    actorId: number;
+  },
+) {
+  return db
+    .prepare(
+      `INSERT INTO notificacion (usuario_id, mensaje, enlace, tipo)
+       SELECT u.id, ?, ?, ? FROM usuario u
+       WHERE u.activo = 1 AND u.id != ? AND ${a.condicion}`,
+    )
+    .bind(a.mensaje, a.enlace, a.tipo, a.actorId, ...a.params);
+}

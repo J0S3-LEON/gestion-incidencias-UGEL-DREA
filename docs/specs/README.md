@@ -21,7 +21,7 @@ Módulos previstos (según la propuesta):
 - [x] 04-servicios (`04-servicios.md`: catálogo con tipo, instancia, plazo en días hábiles, área y prioridad; contexto del asistente)
 - [x] 05-solicitudes-incidencias (`05-solicitudes-incidencias.md`: registro, flujo de estados, derivación, escalamiento, días hábiles)
 - [x] 06-seguimiento-notificaciones (`06-seguimiento-notificaciones.md`: avisos por acción, comentarios, resumen y recordatorios por cron)
-- [ ] 07-actividades-supervision
+- [x] 07-actividades-supervision (`07-actividades-supervision.md`: agenda, ejecución con resultados y compromisos)
 - [ ] 08-evidencias (R2)
 - [ ] 09-reportes-exportacion
 - [ ] 10-asistente-ia
