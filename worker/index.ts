@@ -9,6 +9,7 @@ import { catalogos } from "./routes/catalogos";
 import { adminUsuarios } from "./routes/admin-usuarios";
 import { adminEstructura } from "./routes/admin-estructura";
 import { adminServicios } from "./routes/admin-servicios";
+import { solicitudes } from "./routes/solicitudes";
 
 const app = new Hono<AppEnv>().basePath("/api");
 
@@ -47,6 +48,7 @@ privado.route("/admin/solicitudes-acceso", adminAcceso);
 privado.route("/admin/usuarios", adminUsuarios);
 privado.route("/admin/estructura", adminEstructura);
 privado.route("/admin/servicios", adminServicios);
+privado.route("/solicitudes", solicitudes);
 app.route("/", privado);
 
 app.onError((err, c) => {

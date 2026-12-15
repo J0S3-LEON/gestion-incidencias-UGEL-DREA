@@ -1,10 +1,5 @@
 export type Rol =
-  | "ADMIN"
-  | "DREA"
-  | "UGEL"
-  | "ESPECIALISTA"
-  | "DIRECTOR"
-  | "DOCENTE";
+  "ADMIN" | "DREA" | "UGEL" | "ESPECIALISTA" | "DIRECTOR" | "DOCENTE";
 export const ROLES: Rol[] = [
   "ADMIN",
   "DREA",
@@ -152,4 +147,81 @@ export interface Servicio {
   area_id: number | null;
   area: string | null;
   activo?: number;
+}
+export type EstadoSolicitud =
+  | "REGISTRADA"
+  | "DERIVADA"
+  | "EN_ATENCION"
+  | "OBSERVADA"
+  | "ATENDIDA"
+  | "CERRADA"
+  | "ANULADA";
+export const ESTADOS_SOLICITUD: EstadoSolicitud[] = [
+  "REGISTRADA",
+  "DERIVADA",
+  "EN_ATENCION",
+  "OBSERVADA",
+  "ATENDIDA",
+  "CERRADA",
+  "ANULADA",
+];
+export const ESTADO_LABEL: Record<EstadoSolicitud, string> = {
+  REGISTRADA: "Registrada",
+  DERIVADA: "Derivada",
+  EN_ATENCION: "En atención",
+  OBSERVADA: "Observada",
+  ATENDIDA: "Atendida",
+  CERRADA: "Cerrada",
+  ANULADA: "Anulada",
+};
+export type AccionSolicitud =
+  | "derivar"
+  | "escalar"
+  | "iniciar"
+  | "observar"
+  | "atender"
+  | "subsanar"
+  | "cerrar"
+  | "reabrir"
+  | "anular";
+export interface SolicitudItem {
+  id: number;
+  codigo: string;
+  tipo: TipoServicio;
+  asunto: string;
+  prioridad: Prioridad;
+  estado: EstadoSolicitud;
+  instancia: "UGEL" | "DREA";
+  fecha_limite: string | null;
+  creado_en: string;
+  actualizado_en: string;
+  ugel: string;
+  institucion: string;
+  codigo_modular: string;
+  servicio: string | null;
+  area: string | null;
+  solicitante_id: number;
+  solicitante: string;
+  responsable: string | null;
+  satisfaccion: number | null;
+  atendido_en: string | null;
+  cerrado_en: string | null;
+}
+export interface EventoSolicitud {
+  accion: string;
+  estado_antes: EstadoSolicitud | null;
+  estado_nuevo: EstadoSolicitud;
+  comentario: string | null;
+  detalle: Record<string, unknown> | null;
+  creado_en: string;
+  usuario: string;
+  rol: Rol;
+}
+export interface SolicitudDetalle extends SolicitudItem {
+  descripcion: string;
+  respuesta: string | null;
+  plazo_dias: number | null;
+  hoy: string;
+  historial: EventoSolicitud[];
+  acciones: AccionSolicitud[];
 }

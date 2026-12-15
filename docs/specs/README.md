@@ -19,7 +19,7 @@ Módulos previstos (según la propuesta):
 - [x] 02-gestion-usuarios (`02-gestion-usuarios.md`)
 - [x] 03-estructura-institucional (`03-estructura-institucional.md`: UGEL, II.EE., áreas, importación CSV)
 - [x] 04-servicios (`04-servicios.md`: catálogo con tipo, instancia, plazo en días hábiles, área y prioridad; contexto del asistente)
-- [ ] 05-solicitudes-incidencias (+ derivación, historial)
+- [x] 05-solicitudes-incidencias (`05-solicitudes-incidencias.md`: registro, flujo de estados, derivación, escalamiento, días hábiles)
 - [ ] 06-seguimiento-notificaciones
 - [ ] 07-actividades-supervision
 - [ ] 08-evidencias (R2)

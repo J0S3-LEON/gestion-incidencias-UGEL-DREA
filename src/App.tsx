@@ -33,6 +33,7 @@ import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
 import { Usuarios } from "./components/Usuarios";
 import { Estructura } from "./components/Estructura";
 import { Servicios } from "./components/Servicios";
+import { Solicitudes } from "./components/Solicitudes";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,10 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 
-type Vista = "inicio" | "servicios" | "acceso" | "usuarios" | "estructura";
+type Vista =
+  "inicio" | "solicitudes" | "servicios" | "acceso" | "usuarios" | "estructura";
+/** Vistas del grupo General del menú; el resto va en Administración. */
+const GENERALES: Vista[] = ["inicio", "solicitudes", "servicios"];
 const GESTORES: Rol[] = ["ADMIN", "DREA", "UGEL"];
 
 const VISTAS: Record<
@@ -90,6 +94,12 @@ const VISTAS: Record<
     menu: "Inicio",
     sub: "Resumen de tu cuenta y de los módulos del sistema",
     icono: HomeIcon,
+  },
+  solicitudes: {
+    titulo: "Solicitudes e incidencias",
+    menu: "Solicitudes",
+    sub: "Registra pedidos, deriva y sigue su atención hasta el cierre",
+    icono: FileTextIcon,
   },
   servicios: {
     titulo: "Catálogo de servicios",
@@ -216,6 +226,13 @@ export function App() {
                   texto="Inicio"
                 />
                 <ItemMenu
+                  v="solicitudes"
+                  actual={actual}
+                  ir={ir}
+                  icono={FileTextIcon}
+                  texto="Solicitudes"
+                />
+                <ItemMenu
                   v="servicios"
                   actual={actual}
                   ir={ir}
@@ -240,7 +257,7 @@ export function App() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {disponibles
-                    .filter((v) => v !== "inicio" && v !== "servicios")
+                    .filter((v) => !GENERALES.includes(v))
                     .map((v) => (
                       <ItemMenu
                         key={v}
@@ -292,6 +309,7 @@ export function App() {
           {actual === "usuarios" && <Usuarios yo={u} />}
           {actual === "estructura" && <Estructura yo={u} />}
           {actual === "servicios" && <Servicios yo={u} />}
+          {actual === "solicitudes" && <Solicitudes yo={u} />}
         </div>
       </SidebarInset>
       <Chat abierto={chatAbierto} onCambiar={setChatAbierto} />
@@ -389,11 +407,6 @@ function MenuUsuario({ u, email }: { u: Usuario; email: string }) {
 
 const MODULOS_FUTUROS: { titulo: string; texto: string; icono: LucideIcon }[] =
   [
-    {
-      titulo: "Solicitudes e incidencias",
-      texto: "Registra trámites, consultas e incidencias y sigue su atención.",
-      icono: FileTextIcon,
-    },
     {
       titulo: "Actividades de supervisión",
       texto: "Visitas, capacitaciones y asistencias técnicas con evidencias.",
@@ -508,7 +521,9 @@ function Inicio({
               onClick={() => ir("acceso")}
               extra={
                 pendientes > 0 && (
-                  <Badge className="bg-amber-500 text-white">{pendientes}</Badge>
+                  <Badge className="bg-amber-500 text-white">
+                    {pendientes}
+                  </Badge>
                 )
               }
             />
@@ -531,6 +546,12 @@ function Inicio({
       <section className="flex flex-col gap-3">
         <h3 className="text-sm font-medium text-muted-foreground">Servicios</h3>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <TarjetaModulo
+            icono={FileTextIcon}
+            titulo="Solicitudes e incidencias"
+            texto="Registra trámites, consultas e incidencias y sigue su atención."
+            onClick={() => ir("solicitudes")}
+          />
           <TarjetaModulo
             icono={ListChecksIcon}
             titulo="Catálogo de servicios"
@@ -575,9 +596,9 @@ function SinAcceso({ user }: { user: User }) {
               </>
             ) : (
               <>
-                No hay una solicitud aprobada para{" "}
-                <strong>{user.email}</strong>. Cierra sesión y usa “Solicitar
-                acceso”, o espera a que revisen tu solicitud.
+                No hay una solicitud aprobada para <strong>{user.email}</strong>
+                . Cierra sesión y usa “Solicitar acceso”, o espera a que revisen
+                tu solicitud.
               </>
             )}
           </CardDescription>
