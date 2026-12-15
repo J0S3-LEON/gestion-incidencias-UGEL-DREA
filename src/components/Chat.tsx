@@ -32,9 +32,9 @@ function textoDeEvento(data: string): string {
 
 const SUGERENCIAS = [
   "¿Cómo van mis solicitudes?",
-  "¿Cómo registro una incidencia?",
+  "¿Qué visitas y compromisos tengo pendientes?",
+  "¿Cómo van los indicadores de atención?",
   "¿Qué plazo tiene una constancia de trabajo?",
-  "¿Cómo activo mi cuenta?",
 ];
 
 /**
@@ -181,8 +181,9 @@ export function Chat({
             {historial === "listo" && mensajes.length === 0 && (
               <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center">
                 <p className="text-sm text-muted-foreground">
-                  Hola, ¿en qué te ayudo? Conozco el catálogo de servicios y tus
-                  solicitudes abiertas; menciona un código (SOL-…) para ver su
+                  Hola, ¿en qué te ayudo? Conozco el catálogo de servicios, tus
+                  solicitudes, tus actividades y compromisos y, según tu rol,
+                  los indicadores. Menciona un código (SOL-…) para ver su
                   detalle.
                 </p>
                 {SUGERENCIAS.map((s) => (

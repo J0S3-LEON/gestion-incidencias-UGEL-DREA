@@ -342,6 +342,70 @@ describe("HU-10.6 Historial del chat", () => {
   });
 });
 
+describe("HU-10.7 y HU-10.8 Actividades e indicadores en el chat", () => {
+  beforeAll(async () => {
+    await DB.batch([
+      DB.prepare(
+        `INSERT INTO actividad (id, tipo, titulo, institucion_id, ugel_id, responsable_id, fecha_programada, estado) VALUES
+         (1000,'VISITA','Visita de monitoreo',1000,1,1001,date('now','-5 hours','+3 days'),'PROGRAMADA'),
+         (1001,'CAPACITACION','Taller ajeno',1001,2,1002,date('now','-5 hours','+2 days'),'PROGRAMADA'),
+         (1002,'REUNION','Reunión con padres',1000,1,1001,date('now','-5 hours','-2 days'),'PROGRAMADA'),
+         (1003,'VISITA','Visita lejana',1000,1,1001,date('now','-5 hours','+60 days'),'PROGRAMADA')`,
+      ),
+      DB.prepare(
+        `INSERT INTO compromiso (actividad_id, descripcion, responsable, fecha_limite) VALUES
+         (1000,'Instalar botiquín','Director',date('now','-5 hours','-1 days'))`,
+      ),
+    ]);
+  });
+
+  const sistemaDe = async (token: string, mensaje: string) => {
+    ia.stream.mockResolvedValue(sseDe("ok"));
+    await (
+      await llamar("/chat", { method: "POST", token, body: { mensaje } })
+    ).text();
+    const [, m] = ia.stream.mock.calls.at(-1) as [
+      unknown,
+      { content: string }[],
+    ];
+    return m[0].content;
+  };
+
+  it("agrega actividades y compromisos visibles cuando la pregunta trata de ellos", async () => {
+    const s = await sistemaDe(T.docente, "¿Qué visitas tengo programadas?");
+    expect(s).toContain("Visita de monitoreo");
+    expect(s).toMatch(/Reunión con padres.*falta registrar su ejecución/);
+    expect(s).toMatch(/Instalar botiquín.*\(vencido\)/);
+    expect(s).not.toContain("Taller ajeno");
+    expect(s).not.toContain("Visita lejana");
+  });
+
+  it("respeta la visibilidad de actividades de otra UGEL", async () => {
+    const s = await sistemaDe(T.ajeno, "¿Tengo alguna capacitación?");
+    expect(s).toContain("Taller ajeno");
+    expect(s).not.toContain("Visita de monitoreo");
+  });
+
+  it("no agrega actividades ni indicadores si la pregunta no trata de ellos", async () => {
+    const s = await sistemaDe(T.esp, "Hola, buenos días");
+    expect(s).not.toContain("Actividades programadas");
+    expect(s).not.toContain("Indicadores de");
+  });
+
+  it("da los indicadores con el alcance del rol", async () => {
+    const s = await sistemaDe(T.esp, "¿Cómo van los indicadores?");
+    expect(s).toContain("Indicadores de su UGEL");
+    expect(s).toMatch(/Solicitudes registradas: \d+/);
+    expect(s).toContain("Actividades de supervisión:");
+  });
+
+  it("el docente no recibe indicadores", async () => {
+    const s = await sistemaDe(T.docente, "Dame el reporte de indicadores");
+    expect(s).toContain("no tiene acceso a indicadores");
+    expect(s).not.toContain("Solicitudes registradas:");
+  });
+});
+
 describe("HU-10.2 Sugerir servicio", () => {
   const sugerir = (body: unknown) =>
     llamar("/asistente/sugerir-servicio", {

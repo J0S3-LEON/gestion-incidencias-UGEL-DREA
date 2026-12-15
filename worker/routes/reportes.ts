@@ -41,6 +41,43 @@ function leerFiltros(c: Context<AppEnv>) {
   };
 }
 
+/** Roles con acceso a reportes; el asistente (spec 10, HU-10.8) usa la misma regla. */
+export const ROLES_REPORTES = [
+  "ADMIN",
+  "DREA",
+  "UGEL",
+  "ESPECIALISTA",
+  "DIRECTOR",
+] as const;
+export const puedeVerReportes = (yo: Usuario) =>
+  (ROLES_REPORTES as readonly string[]).includes(yo.rol);
+
+export type Indicadores = Awaited<ReturnType<typeof calcular>>;
+
+/** Indicadores de los últimos 12 meses con el alcance del rol, usando la misma caché que el tablero. */
+export async function indicadoresPara(
+  env: AppEnv["Bindings"],
+  yo: Usuario,
+): Promise<Indicadores> {
+  const hasta = hoyLima();
+  const desde = `${sumarDias(hasta, -365).slice(0, 7)}-01`;
+  const f = {
+    yo,
+    desde,
+    hasta,
+    hastaExcl: sumarDias(hasta, 1),
+    alcance: alcanceDe(yo),
+  };
+  const clave = `reporte:v1:${f.alcance.clave}:${desde}:${hasta}`;
+  const enCache = await env.CACHE.get<Indicadores>(clave, "json");
+  if (enCache) return enCache;
+  const datos = await calcular(env.DB, f);
+  await env.CACHE.put(clave, JSON.stringify(datos), {
+    expirationTtl: TTL_REPORTE,
+  });
+  return datos;
+}
+
 function alcanceDe(yo: Usuario, ugelQuery?: string): Alcance {
   if (yo.rol === "ADMIN" || yo.rol === "DREA") {
     const ugel = Number(ugelQuery) || null;
@@ -237,7 +274,7 @@ async function calcular(db: D1Database, f: ReturnType<typeof leerFiltros>) {
 }
 
 export const reportes = new Hono<AppEnv>()
-  .use("*", requireRol("ADMIN", "DREA", "UGEL", "ESPECIALISTA", "DIRECTOR"))
+  .use("*", requireRol(...ROLES_REPORTES))
 
   // HU-09.1 a HU-09.4
   .get("/", async (c) => {

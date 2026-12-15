@@ -56,6 +56,22 @@ Todo corre en Workers AI (modelo `AI_MODEL`, por defecto `@cf/meta/llama-3.3-70b
 - _Nueva conversación_ borra el historial del usuario.
 - Retención: hasta 200 mensajes por usuario; los más antiguos se eliminan al guardar.
 
+**HU-10.7 Actividades y compromisos en el chat** (ampliación). Si la pregunta trata de visitas, capacitaciones, reuniones, asistencia técnica, agenda o compromisos, el contexto incluye:
+
+- hasta 10 actividades `PROGRAMADA` con fecha hasta 30 días adelante, incluidas las de fecha pasada, que se marcan como "falta registrar su ejecución";
+- hasta 8 compromisos sin cumplir, con su fecha límite, y los vencidos marcados.
+
+Se aplica la misma regla de visibilidad que el módulo de actividades (spec 07).
+
+**HU-10.8 Indicadores en el chat** (ampliación). Si la pregunta trata de indicadores, reportes, cifras, porcentajes, plazos o comparaciones, el contexto incluye el resumen del tablero de los últimos 12 meses:
+
+- solicitudes: total, atendidas, % en plazo, vencidas, días promedio, satisfacción, por estado, servicios más pedidos y desglose por UGEL;
+- actividades: ejecución y compromisos.
+
+Usa el mismo cálculo, alcance por rol y caché KV que la spec 09. El rol DOCENTE no tiene acceso: el asistente le indica que consulte con su UGEL.
+
+Los bloques de HU-10.7 y HU-10.8 se agregan **solo cuando la pregunta trata del tema**, para no consumir tokens (y la cuota diaria de Workers AI) en cada mensaje.
+
 ## 4. Modelo de datos
 
 La migración `0013_asistente_historial.sql` crea `asistente_mensaje(id, usuario_id, rol CHECK user/assistant, contenido, creado_en)` con índice `(usuario_id, id)`.

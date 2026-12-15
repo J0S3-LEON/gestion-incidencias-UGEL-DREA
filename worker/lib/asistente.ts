@@ -2,6 +2,9 @@ import { HTTPException } from "hono/http-exception";
 import type { Usuario } from "../env";
 import { filtroVisibilidad, puedeVer, type SolicitudFlujo } from "./flujo";
 import type { ServicioCatalogo } from "./servicios";
+import { hoyLima, sumarDias } from "./fechas";
+import { filtroVisibilidad as filtroActividades } from "../routes/actividades";
+import { indicadoresPara, puedeVerReportes } from "../routes/reportes";
 
 /** Lógica del asistente IA (spec 10) que no depende del modelo. */
 
@@ -117,6 +120,132 @@ export async function contextoSolicitudes(
       ),
     );
   }
+  return lineas.join("\n");
+}
+
+/* ---------- HU-10.7 y HU-10.8: actividades e indicadores ---------- */
+
+const sinTildes = (t: string) =>
+  t
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+/** Temas que agregan contexto: así no se gastan tokens en cada pregunta. */
+export const TEMA_ACTIVIDADES =
+  /visita|actividad|supervis|capacitac|reunion|asistencia tecnica|agenda|compromis|programad|calendario|semana/;
+export const TEMA_INDICADORES =
+  /indicador|reporte|estadistic|cuant[oa]s|porcentaje|cifra|promedio|desempeno|satisfacc|en plazo|vencid|tablero|ranking|compar/;
+export const trataDe = (tema: RegExp, mensaje: string) =>
+  tema.test(sinTildes(mensaje));
+
+const TIPO_ACTIVIDAD: Record<string, string> = {
+  VISITA: "Visita",
+  CAPACITACION: "Capacitación",
+  REUNION: "Reunión",
+  ASISTENCIA_TECNICA: "Asistencia técnica",
+};
+
+/** HU-10.7: próximas actividades y compromisos pendientes que el usuario puede ver. */
+export async function contextoActividades(db: D1Database, yo: Usuario) {
+  const hoy = hoyLima();
+  const vis = filtroActividades(yo);
+  const [prox, comp] = await db.batch([
+    db
+      .prepare(
+        `SELECT a.tipo, a.titulo, a.fecha_programada, a.responsable_id, r.nombres AS responsable,
+                i.nombre AS institucion, g.nombre AS ugel
+         FROM actividad a JOIN usuario r ON r.id = a.responsable_id
+         LEFT JOIN institucion i ON i.id = a.institucion_id LEFT JOIN ugel g ON g.id = a.ugel_id
+         WHERE ${vis.sql} AND a.estado = 'PROGRAMADA' AND a.fecha_programada <= ?
+         ORDER BY a.fecha_programada, a.id LIMIT 10`,
+      )
+      .bind(...vis.params, sumarDias(hoy, 30)),
+    db
+      .prepare(
+        `SELECT c.descripcion, c.responsable, c.fecha_limite, a.titulo
+         FROM compromiso c JOIN actividad a ON a.id = c.actividad_id
+         WHERE ${vis.sql} AND c.cumplido = 0
+         ORDER BY c.fecha_limite IS NULL, c.fecha_limite, c.id LIMIT 8`,
+      )
+      .bind(...vis.params),
+  ]);
+  type Fila = Record<string, string | number | null>;
+  const lineas: string[] = [];
+  const actividades = prox.results as Fila[];
+  if (actividades.length) {
+    lineas.push("Actividades programadas (pendientes y próximos 30 días):");
+    for (const a of actividades) {
+      const lugar = a.institucion ?? a.ugel ?? "ámbito regional";
+      lineas.push(
+        `- ${a.fecha_programada} ${TIPO_ACTIVIDAD[String(a.tipo)] ?? a.tipo} «${limpio(a.titulo, 150)}» en ${lugar}, ` +
+          `responsable ${a.responsable}${a.responsable_id === yo.id ? " (el usuario)" : ""}` +
+          (String(a.fecha_programada) < hoy
+            ? " — la fecha ya pasó y falta registrar su ejecución"
+            : ""),
+      );
+    }
+  } else
+    lineas.push(
+      "No hay actividades programadas visibles para el usuario en los próximos 30 días.",
+    );
+  const compromisos = comp.results as Fila[];
+  if (compromisos.length) {
+    lineas.push("Compromisos pendientes de cumplir:");
+    for (const c of compromisos)
+      lineas.push(
+        `- «${limpio(c.descripcion, 200)}» (actividad «${limpio(c.titulo, 100)}»), ` +
+          `responsable ${c.responsable ? limpio(c.responsable, 80) : "no indicado"}, ` +
+          `fecha límite ${c.fecha_limite ?? "sin fecha"}` +
+          (c.fecha_limite && String(c.fecha_limite) < hoy ? " (vencido)" : ""),
+      );
+  } else lineas.push("No hay compromisos pendientes visibles para el usuario.");
+  return lineas.join("\n");
+}
+
+/** HU-10.8: resumen del tablero de indicadores con el alcance del rol. */
+export async function contextoIndicadores(
+  env: Parameters<typeof indicadoresPara>[0],
+  yo: Usuario,
+) {
+  if (!puedeVerReportes(yo))
+    return "El rol del usuario no tiene acceso a indicadores ni reportes; si los pide, indícale que los consulte con su UGEL.";
+  const r = await indicadoresPara(env, yo);
+  const s = r.solicitudes;
+  const a = r.actividades;
+  const pct = (x: number | null) => (x === null ? "sin datos" : `${x} %`);
+  const alcance =
+    yo.rol === "ADMIN" || yo.rol === "DREA"
+      ? "toda la región"
+      : yo.rol === "DIRECTOR"
+        ? "su institución educativa"
+        : "su UGEL";
+  const lineas = [
+    `Indicadores de ${alcance}, del ${r.filtros.desde} al ${r.filtros.hasta} (mismos datos del módulo Reportes):`,
+    `- Solicitudes registradas: ${s.total}; atendidas: ${s.atendidas} (${pct(s.pct_atendidas)} de las no anuladas); anuladas: ${s.anuladas}.`,
+    `- Atendidas dentro del plazo: ${pct(s.pct_en_plazo)}; vencidas sin atender hoy: ${s.vencidas}; días promedio de atención: ${s.dias_promedio ?? "sin datos"}.`,
+    `- Satisfacción promedio: ${s.satisfaccion ?? "sin calificaciones"} de 5 (${s.calificaciones} calificaciones).`,
+    `- Por estado: ${(s.por_estado as { clave: string; n: number }[]).map((x) => `${x.clave} ${x.n}`).join(", ") || "sin datos"}.`,
+    `- Servicios más pedidos: ${
+      (s.por_servicio as { servicio: string; n: number }[])
+        .slice(0, 5)
+        .map((x) => `${limpio(x.servicio, 80)} (${x.n})`)
+        .join(", ") || "sin datos"
+    }.`,
+  ];
+  if (s.por_ugel.length > 1)
+    lineas.push(
+      "- Por UGEL (total / atendidas / % en plazo / vencidas):",
+      ...s.por_ugel.map(
+        (u) =>
+          `  · ${u.ugel}: ${u.total} / ${u.atendidas} / ${pct(u.pct_en_plazo)} / ${u.vencidas}`,
+      ),
+    );
+  lineas.push(
+    `- Actividades de supervisión: ${a.total} en total, ${a.ejecutadas} ejecutadas (${pct(a.pct_ejecucion)}), ` +
+      `${a.programadas} por realizar, ${a.pendientes_registro} con fecha pasada sin registrar, ${a.canceladas} canceladas.`,
+    `- Compromisos: ${a.compromisos_cumplidos} de ${a.compromisos} cumplidos (${pct(a.pct_compromisos)}).`,
+  );
   return lineas.join("\n");
 }
 

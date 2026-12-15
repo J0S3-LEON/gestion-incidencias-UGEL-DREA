@@ -58,7 +58,10 @@ export function puedeVerActividad(yo: Usuario, a: Actividad) {
   return a.institucion_id !== null && a.institucion_id === yo.institucion_id;
 }
 
-function filtroVisibilidad(yo: Usuario): { sql: string; params: unknown[] } {
+export function filtroVisibilidad(yo: Usuario): {
+  sql: string;
+  params: unknown[];
+} {
   if (regional(yo.rol)) return { sql: "1 = 1", params: [] };
   if (yo.rol === "UGEL" || yo.rol === "ESPECIALISTA")
     return {
@@ -287,9 +290,7 @@ async function validarDatos(
   };
 }
 
-function leerCompromiso(
-  v: unknown,
-):
+function leerCompromiso(v: unknown):
   | {
       descripcion: string;
       responsable: string | null;

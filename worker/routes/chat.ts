@@ -4,19 +4,26 @@ import { ROLES, type AppEnv } from "../env";
 import { requireRol } from "../lib/auth";
 import { catalogoParaAsistente, catalogoServicios } from "../lib/servicios";
 import {
+  contextoActividades,
+  contextoIndicadores,
   contextoSolicitudes,
   REGLA_DATOS,
   registrarUso,
+  TEMA_ACTIVIDADES,
+  TEMA_INDICADORES,
+  trataDe,
 } from "../lib/asistente";
 import { generarStream, type MensajeIA } from "../lib/ia";
 import { ROL_TEXTO } from "./asistente";
 
 const SYSTEM_PROMPT = `Eres el asistente virtual del Sistema de Gestión y Seguimiento de Servicios Educativos
 de la Dirección Regional de Educación de Ayacucho (DREA). Ayudas a directores, docentes, especialistas y personal
-de las UGEL a registrar solicitudes e incidencias, consultar su estado y entender los servicios.
+de las UGEL a registrar solicitudes e incidencias, consultar su estado, entender los servicios, revisar sus
+actividades de supervisión y compromisos, y (según su rol) conocer los indicadores de gestión.
 Responde en español, de forma breve y clara. Si no sabes algo, dilo y sugiere contactar a la UGEL.
 Para requisitos y plazos usa solo el catálogo de servicios; si un trámite no está en el catálogo, dilo en lugar
-de inventarlo. Los plazos son en días hábiles. Para el estado de una solicitud usa solo los datos del contexto.
+de inventarlo. Los plazos son en días hábiles. Para el estado de una solicitud, las actividades, los compromisos y las cifras usa solo los datos del contexto;
+si un bloque no aparece, di que no tienes esa información en este momento.
 Para registrar un pedido, indica que use el menú Solicitudes → Nueva solicitud.
 ${REGLA_DATOS}`;
 
@@ -123,7 +130,14 @@ export const chat = new Hono<AppEnv>()
     await registrarUso(c.env.DB, yo.id, "chat");
 
     // Spec 04, HU-04.5: catálogo vigente (desde KV). Spec 10, HU-10.1: solicitudes del usuario.
-    const [catalogo, solicitudes, ubicacion, previos] = await Promise.all([
+    const [
+      catalogo,
+      solicitudes,
+      ubicacion,
+      previos,
+      actividades,
+      indicadores,
+    ] = await Promise.all([
       catalogoServicios(c.env)
         .then((x) => catalogoParaAsistente(x, 6000))
         .catch(() => ""),
@@ -143,13 +157,20 @@ export const chat = new Hono<AppEnv>()
         .bind(yo.id, HISTORIAL_CONTEXTO)
         .all<Msg>()
         .then((r) => r.results),
+      // HU-10.7 y HU-10.8: solo si la pregunta trata del tema.
+      trataDe(TEMA_ACTIVIDADES, pregunta)
+        ? contextoActividades(c.env.DB, yo)
+        : Promise.resolve(""),
+      trataDe(TEMA_INDICADORES, pregunta)
+        ? contextoIndicadores(c.env, yo).catch(() => "")
+        : Promise.resolve(""),
     ]);
     const contexto = `<datos>
 Usuario actual: ${yo.nombres}, ${ROL_TEXTO[yo.rol]}${ubicacion?.ugel ? `, ${ubicacion.ugel}` : ""}${ubicacion?.ie ? `, ${ubicacion.ie}` : ""}.
 Fecha de hoy: ${new Date().toISOString().slice(0, 10)}.
 
 ${solicitudes}
-
+${actividades ? `\n${actividades}\n` : ""}${indicadores ? `\n${indicadores}\n` : ""}
 Catálogo de servicios vigente:
 ${catalogo || "(no disponible)"}
 </datos>`;
