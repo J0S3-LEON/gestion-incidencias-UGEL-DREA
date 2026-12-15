@@ -23,13 +23,23 @@ app.route("/publico", publico);
 // ---- Todo lo demás exige sesión ----
 const privado = new Hono<AppEnv>();
 privado.use("/*", requireAuth);
-privado.get("/me", (c) =>
-  c.json({
+privado.get("/me", async (c) => {
+  const u = c.get("usuario");
+  // Nombres de la UGEL y la institución para la pantalla de inicio.
+  const ubicacion = u
+    ? await c.env.DB.prepare(
+        `SELECT (SELECT nombre FROM ugel WHERE id = ?1) AS ugel,
+                (SELECT nombre FROM institucion WHERE id = ?2) AS institucion`,
+      )
+        .bind(u.ugel_id, u.institucion_id)
+        .first<{ ugel: string | null; institucion: string | null }>()
+    : null;
+  return c.json({
     uid: c.get("uid"),
     email: c.get("email"),
-    usuario: c.get("usuario"),
-  }),
-);
+    usuario: u ? { ...u, ...ubicacion } : null,
+  });
+});
 privado.route("/chat", chat);
 privado.route("/catalogos", catalogos);
 privado.route("/admin/solicitudes-acceso", adminAcceso);

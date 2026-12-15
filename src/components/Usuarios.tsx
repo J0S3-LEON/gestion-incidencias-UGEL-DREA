@@ -1,8 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { CircleAlertIcon, PencilIcon, SearchIcon } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "../lib/api";
 import type { Columna } from "../lib/exportar";
 import {
   ROL_LABEL,
+  ROLES,
+  rolConInstitucion,
   rolesAsignables,
   type Institucion,
   type Rol,
@@ -11,8 +15,32 @@ import {
   type UsuarioAdmin,
 } from "../lib/tipos";
 import { BotonesExportar } from "./BotonesExportar";
-
-const ROLES: Rol[] = ["ADMIN", "DREA", "UGEL", "ESPECIALISTA", "DIRECTOR"];
+import {
+  Campo,
+  DosLineas,
+  Estado,
+  FilaVacia,
+  Modal,
+  Paginacion,
+  Seccion,
+  Seleccion,
+  errorDe,
+} from "./comun";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Textarea } from "@/components/ui/textarea";
 
 const COLUMNAS: Columna<UsuarioAdmin>[] = [
   { titulo: "Nombres", valor: (u) => u.nombres, ancho: 30 },
@@ -33,6 +61,14 @@ const COLUMNAS: Columna<UsuarioAdmin>[] = [
   },
   { titulo: "Creado", valor: (u) => u.creado_en, ancho: 18 },
 ];
+
+const iniciales = (n: string) =>
+  n
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join("")
+    .toUpperCase();
 
 /** Spec 02: gestión de usuarios y roles. */
 export function Usuarios({ yo }: { yo: Usuario }) {
@@ -75,14 +111,18 @@ export function Usuarios({ yo }: { yo: Usuario }) {
       set(e.target.value);
       setPagina(1);
     };
-  const paginas = Math.max(1, Math.ceil(total / 20));
 
   return (
-    <section className="tarjeta">
-      <div className="cabecera">
-        <h2>
-          Usuarios <small className="ayuda">({total})</small>
-        </h2>
+    <Seccion
+      titulo={
+        <span className="flex items-center gap-2">
+          Usuarios <Badge variant="secondary">{total}</Badge>
+        </span>
+      }
+      descripcion={
+        yo.rol === "UGEL" ? "Usuarios de tu UGEL" : "Usuarios de toda la región"
+      }
+      acciones={
         <BotonesExportar
           nombre="usuarios"
           titulo="Usuarios del sistema"
@@ -91,122 +131,125 @@ export function Usuarios({ yo }: { yo: Usuario }) {
             api(`/admin/usuarios/exportar?${query()}`).then((r) => r.json())
           }
         />
-      </div>
-      <div className="filtros">
-        <input
-          placeholder="Buscar por nombre o correo"
-          value={q}
-          onChange={filtro(setQ)}
-        />
-        <select value={rol} onChange={filtro(setRol)}>
-          <option value="">Todos los roles</option>
+      }
+    >
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
+        <div className="relative">
+          <SearchIcon className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            className="pl-8"
+            placeholder="Buscar por nombre o correo"
+            value={q}
+            onChange={filtro(setQ)}
+          />
+        </div>
+        <Seleccion value={rol} onChange={filtro(setRol)}>
+          <NativeSelectOption value="">Todos los roles</NativeSelectOption>
           {ROLES.map((r) => (
-            <option key={r} value={r}>
+            <NativeSelectOption key={r} value={r}>
               {ROL_LABEL[r]}
-            </option>
+            </NativeSelectOption>
           ))}
-        </select>
+        </Seleccion>
         {yo.rol !== "UGEL" && (
-          <select value={ugelId} onChange={filtro(setUgelId)}>
-            <option value="">Todas las UGEL</option>
+          <Seleccion value={ugelId} onChange={filtro(setUgelId)}>
+            <NativeSelectOption value="">Todas las UGEL</NativeSelectOption>
             {ugels.map((u) => (
-              <option key={u.id} value={u.id}>
+              <NativeSelectOption key={u.id} value={u.id}>
                 {u.nombre}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </Seleccion>
         )}
-        <select value={activo} onChange={filtro(setActivo)}>
-          <option value="">Activos e inactivos</option>
-          <option value="1">Solo activos</option>
-          <option value="0">Solo inactivos</option>
-        </select>
+        <Seleccion value={activo} onChange={filtro(setActivo)}>
+          <NativeSelectOption value="">Activos e inactivos</NativeSelectOption>
+          <NativeSelectOption value="1">Solo activos</NativeSelectOption>
+          <NativeSelectOption value="0">Solo inactivos</NativeSelectOption>
+        </Seleccion>
       </div>
-      <div className="tabla-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Usuario</th>
-              <th>Rol</th>
-              <th>UGEL / Institución</th>
-              <th>Estado</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader className="bg-muted/50">
+            <TableRow>
+              <TableHead>Usuario</TableHead>
+              <TableHead>Rol</TableHead>
+              <TableHead>UGEL / Institución</TableHead>
+              <TableHead>Estado</TableHead>
+              <TableHead className="text-right">Acciones</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {datos.length === 0 && (
+              <FilaVacia
+                columnas={5}
+                titulo="Sin resultados"
+                texto="Prueba con otros filtros."
+              />
+            )}
             {datos.map((u) => (
-              <tr key={u.id} className={u.activo ? "" : "inactivo"}>
-                <td>
-                  {u.nombres}
-                  <br />
-                  <small>
-                    {u.email}
-                    {!u.vinculado && " · aún no ingresa"}
-                  </small>
-                </td>
-                <td>{ROL_LABEL[u.rol]}</td>
-                <td>
-                  {u.ugel ?? "Regional"}
-                  {u.institucion && (
-                    <>
-                      <br />
-                      <small>{u.institucion}</small>
-                    </>
-                  )}
-                </td>
-                <td>
-                  <span
-                    className={`estado ${u.activo ? "aprobada" : "anulada"}`}
-                  >
+              <TableRow key={u.id} className={u.activo ? "" : "opacity-60"}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar className="size-8">
+                      <AvatarFallback className="bg-primary/10 text-xs text-primary">
+                        {iniciales(u.nombres)}
+                      </AvatarFallback>
+                    </Avatar>
+                    <DosLineas
+                      principal={u.nombres}
+                      secundario={
+                        <>
+                          {u.email}
+                          {!u.vinculado && " · aún no ingresa"}
+                        </>
+                      }
+                    />
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline">{ROL_LABEL[u.rol]}</Badge>
+                </TableCell>
+                <TableCell>
+                  <DosLineas
+                    principal={u.ugel ?? "Regional"}
+                    secundario={u.institucion}
+                  />
+                </TableCell>
+                <TableCell>
+                  <Estado tono={u.activo ? "ok" : "neutro"}>
                     {u.activo ? "Activo" : "Inactivo"}
-                  </span>
-                </td>
-                <td>
+                  </Estado>
+                </TableCell>
+                <TableCell className="text-right">
                   {u.gestionable ? (
-                    <div className="fila">
-                      <button
-                        className="secundario"
+                    <div className="flex justify-end gap-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
                         onClick={() => setEditar(u)}
                       >
-                        Editar
-                      </button>
-                      <button
-                        className={u.activo ? "peligro" : ""}
+                        <PencilIcon /> Editar
+                      </Button>
+                      <Button
+                        variant={u.activo ? "destructive" : "outline"}
+                        size="sm"
                         onClick={() => setEstado(u)}
                       >
                         {u.activo ? "Desactivar" : "Reactivar"}
-                      </button>
+                      </Button>
                     </div>
                   ) : (
-                    <small>{u.id === yo.id ? "Tu cuenta" : "—"}</small>
+                    <span className="text-xs text-muted-foreground">
+                      {u.id === yo.id ? "Tu cuenta" : "—"}
+                    </span>
                   )}
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
-      {paginas > 1 && (
-        <div className="paginacion">
-          <button
-            className="secundario"
-            disabled={pagina <= 1}
-            onClick={() => setPagina(pagina - 1)}
-          >
-            Anterior
-          </button>
-          <span>
-            {pagina} / {paginas}
-          </span>
-          <button
-            className="secundario"
-            disabled={pagina >= paginas}
-            onClick={() => setPagina(pagina + 1)}
-          >
-            Siguiente
-          </button>
-        </div>
-      )}
+      <Paginacion pagina={pagina} total={total} onCambiar={setPagina} />
       {editar && (
         <Editar
           u={editar}
@@ -227,7 +270,7 @@ export function Usuarios({ yo }: { yo: Usuario }) {
           }}
         />
       )}
-    </section>
+    </Seccion>
   );
 }
 
@@ -268,69 +311,75 @@ function Editar({
         institucion_id: Number(ieId) || null,
       }),
     });
-    if (r.ok) onCerrar(true);
-    else setError((await r.json()).error ?? "No se pudo guardar");
+    if (r.ok) {
+      toast.success("Usuario actualizado");
+      onCerrar(true);
+    } else setError(await errorDe(r, "No se pudo guardar"));
   };
 
   const sinUgel = rol === "ADMIN" || rol === "DREA";
   return (
-    <div className="modal-fondo" onClick={() => onCerrar(false)}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>Editar a {u.nombres}</h3>
-        <p className="ayuda">{u.email}</p>
-        <div className="grid2">
-          <label>
-            Rol
-            <select value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
-              {roles.map((r) => (
-                <option key={r} value={r}>
-                  {ROL_LABEL[r]}
-                </option>
-              ))}
-            </select>
-          </label>
-          {!sinUgel && (
-            <label>
-              UGEL
-              <select
-                value={ugelId}
-                onChange={(e) => {
-                  setUgelId(e.target.value);
-                  setIeId("");
-                }}
-                disabled={yo.rol === "UGEL"}
-              >
-                {ugels.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-          {rol === "DIRECTOR" && (
-            <label className="col2">
-              Institución
-              <select value={ieId} onChange={(e) => setIeId(e.target.value)}>
-                <option value="">Selecciona…</option>
-                {ies.map((i) => (
-                  <option key={i.id} value={i.id}>
-                    {i.codigo_modular} · {i.nombre}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
-        </div>
-        <div className="fila">
-          <button onClick={guardar}>Guardar</button>
-          <button className="secundario" onClick={() => onCerrar(false)}>
+    <Modal
+      titulo={`Editar a ${u.nombres}`}
+      descripcion={u.email}
+      onCerrar={() => onCerrar(false)}
+      pie={
+        <>
+          <Button variant="outline" onClick={() => onCerrar(false)}>
             Cancelar
-          </button>
-        </div>
-        {error && <p className="error">{error}</p>}
+          </Button>
+          <Button onClick={guardar}>Guardar cambios</Button>
+        </>
+      }
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo label="Rol">
+          <Seleccion value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+            {roles.map((r) => (
+              <NativeSelectOption key={r} value={r}>
+                {ROL_LABEL[r]}
+              </NativeSelectOption>
+            ))}
+          </Seleccion>
+        </Campo>
+        {!sinUgel && (
+          <Campo label="UGEL">
+            <Seleccion
+              value={ugelId}
+              onChange={(e) => {
+                setUgelId(e.target.value);
+                setIeId("");
+              }}
+              disabled={yo.rol === "UGEL"}
+            >
+              {ugels.map((g) => (
+                <NativeSelectOption key={g.id} value={g.id}>
+                  {g.nombre}
+                </NativeSelectOption>
+              ))}
+            </Seleccion>
+          </Campo>
+        )}
+        {rolConInstitucion(rol) && (
+          <Campo label="Institución" className="sm:col-span-2">
+            <Seleccion value={ieId} onChange={(e) => setIeId(e.target.value)}>
+              <NativeSelectOption value="">Selecciona…</NativeSelectOption>
+              {ies.map((i) => (
+                <NativeSelectOption key={i.id} value={i.id}>
+                  {i.codigo_modular} · {i.nombre}
+                </NativeSelectOption>
+              ))}
+            </Seleccion>
+          </Campo>
+        )}
       </div>
-    </div>
+      {error && (
+        <Alert variant="destructive">
+          <CircleAlertIcon />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </Modal>
   );
 }
 
@@ -349,42 +398,49 @@ function CambiarEstado({
       method: "POST",
       body: JSON.stringify({ motivo }),
     });
-    if (r.ok) onCerrar(true);
-    else setError((await r.json()).error ?? "No se pudo completar");
+    if (r.ok) {
+      toast.success(u.activo ? "Usuario desactivado" : "Usuario reactivado");
+      onCerrar(true);
+    } else setError(await errorDe(r));
   };
   return (
-    <div className="modal-fondo" onClick={() => onCerrar(false)}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h3>
-          {u.activo ? "Desactivar" : "Reactivar"} a {u.nombres}
-        </h3>
-        <p className="ayuda">
-          {u.activo
-            ? "Perderá el acceso de inmediato. Podrás reactivarlo después."
-            : "Recuperará el acceso con su rol actual."}
-        </p>
-        <label>
-          Motivo
-          <textarea
-            rows={2}
-            value={motivo}
-            onChange={(e) => setMotivo(e.target.value)}
-          />
-        </label>
-        <div className="fila">
-          <button
-            className={u.activo ? "peligro" : ""}
+    <Modal
+      titulo={`${u.activo ? "Desactivar" : "Reactivar"} a ${u.nombres}`}
+      descripcion={
+        u.activo
+          ? "Perderá el acceso de inmediato. Podrás reactivarlo después."
+          : "Recuperará el acceso con su rol actual."
+      }
+      onCerrar={() => onCerrar(false)}
+      pie={
+        <>
+          <Button variant="outline" onClick={() => onCerrar(false)}>
+            Cancelar
+          </Button>
+          <Button
+            variant={u.activo ? "destructive" : "default"}
             disabled={motivo.trim().length < 5}
             onClick={enviar}
           >
             {u.activo ? "Desactivar" : "Reactivar"}
-          </button>
-          <button className="secundario" onClick={() => onCerrar(false)}>
-            Cancelar
-          </button>
-        </div>
-        {error && <p className="error">{error}</p>}
-      </div>
-    </div>
+          </Button>
+        </>
+      }
+    >
+      <Campo label="Motivo">
+        <Textarea
+          rows={3}
+          value={motivo}
+          onChange={(e) => setMotivo(e.target.value)}
+          placeholder="Mínimo 5 caracteres"
+        />
+      </Campo>
+      {error && (
+        <Alert variant="destructive">
+          <CircleAlertIcon />
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      )}
+    </Modal>
   );
 }

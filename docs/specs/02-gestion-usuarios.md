@@ -11,8 +11,8 @@ Cubrir el requerimiento "Registrar, actualizar y desactivar usuarios. Asignar pe
 | Actor | Ve                  | Puede modificar                                                        |
 | ----- | ------------------- | ---------------------------------------------------------------------- |
 | ADMIN | Todos               | Todos, salvo a sí mismo. Asigna cualquier rol.                         |
-| DREA  | Todos               | Usuarios que no son ADMIN. Asigna DREA, UGEL, ESPECIALISTA o DIRECTOR. |
-| UGEL  | Usuarios de su UGEL | Solo DIRECTOR o ESPECIALISTA de su UGEL, y solo con esos roles.        |
+| DREA  | Todos               | Usuarios que no son ADMIN. Asigna DREA, UGEL, ESPECIALISTA, DIRECTOR o DOCENTE. |
+| UGEL  | Usuarios de su UGEL | Solo DIRECTOR, DOCENTE o ESPECIALISTA de su UGEL, y solo con esos roles. |
 
 ## 3. Historias de usuario y criterios de aceptación
 
@@ -20,7 +20,7 @@ Cubrir el requerimiento "Registrar, actualizar y desactivar usuarios. Asignar pe
 
 **HU-02.2 Cambiar rol o ubicación.** Se cambia el rol, la UGEL y la institución.
 
-- DIRECTOR exige una institución de esa UGEL. ADMIN y DREA no llevan UGEL. UGEL, ESPECIALISTA y DIRECTOR sí la llevan.
+- DIRECTOR y DOCENTE exigen una institución activa de esa UGEL. ADMIN y DREA no llevan UGEL. UGEL, ESPECIALISTA, DIRECTOR y DOCENTE sí la llevan.
 - Nadie puede cambiar su propio rol: responde 403.
 - Fuera del alcance del revisor responde 403.
 
@@ -44,6 +44,13 @@ Todos los cambios quedan en `auditoria` con su detalle (antes y después).
 | PATCH  | `/api/admin/usuarios/:id`                              | `{ rol, ugel_id?, institucion_id? }` |
 | POST   | `/api/admin/usuarios/:id/desactivar`                   | `{ motivo }`                         |
 | POST   | `/api/admin/usuarios/:id/reactivar`                    | `{ motivo }`                         |
+
+## 4.1 Ampliación: rol DOCENTE (2026-12-15)
+
+- Nuevo rol `DOCENTE` para el personal docente de una institución educativa. Como el director, pertenece a una UGEL y a una institución activa, y la necesita para ser aprobado o editado.
+- Puede pedirlo en la solicitud de acceso (spec 01), y lo asignan ADMIN, DREA o el UGEL de su UGEL.
+- No entra al panel de administración. Usa el inicio, el asistente virtual y, más adelante, el registro de solicitudes e incidencias de su institución (spec 05).
+- Migración `0005_rol_docente.sql`: reconstruye `usuario` y `solicitud_acceso` para ampliar sus restricciones CHECK.
 
 ## 5. Pantallas
 

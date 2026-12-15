@@ -3,7 +3,11 @@ import { HTTPException } from "hono/http-exception";
 import type { AppEnv, Rol, Usuario } from "../env";
 import { requireRol } from "../lib/auth";
 import { auditar } from "../lib/auditoria";
-import { rolesAsignables, rolSinUgel } from "../lib/permisos";
+import {
+  rolConInstitucion,
+  rolesAsignables,
+  rolSinUgel,
+} from "../lib/permisos";
 import { LIMITE_EXPORTACION, leerMotivo } from "../lib/http";
 import { NIVELES, type Nivel } from "../lib/validacion";
 
@@ -125,7 +129,7 @@ export const adminAcceso = new Hono<AppEnv>()
     let institucionId: number | null = null;
     let codigoNueva: string | null = null;
 
-    if (rol === "DIRECTOR") {
+    if (rolConInstitucion(rol)) {
       if (body.institucion_id) {
         const ie = await db
           .prepare("SELECT id, ugel_id, activo FROM institucion WHERE id = ?1")
@@ -172,7 +176,10 @@ export const adminAcceso = new Hono<AppEnv>()
         );
         codigoNueva = s.codigo_modular;
       } else {
-        return c.json({ error: "Un director necesita una institución" }, 400);
+        return c.json(
+          { error: "Ese rol necesita una institución" },
+          400,
+        );
       }
     }
 

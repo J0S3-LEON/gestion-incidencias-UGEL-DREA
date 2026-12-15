@@ -1,19 +1,45 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { BotIcon, MessageCircleIcon, SendHorizontalIcon } from "lucide-react";
 import { api } from "../lib/api";
+import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
-/** Asistente IA flotante. Lee la respuesta en streaming (SSE de Workers AI). */
-export function Chat() {
-  const [abierto, setAbierto] = useState(false);
+const SUGERENCIAS = [
+  "¿Cómo registro una incidencia?",
+  "¿Qué plazo tiene una constancia de trabajo?",
+  "¿Cómo activo mi cuenta?",
+];
+
+/** Asistente IA en un panel lateral. Lee la respuesta en streaming (SSE de Workers AI). */
+export function Chat({
+  abierto,
+  onCambiar,
+}: {
+  abierto: boolean;
+  onCambiar: (v: boolean) => void;
+}) {
   const [mensajes, setMensajes] = useState<Msg[]>([]);
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState(false);
+  const fin = useRef<HTMLDivElement>(null);
 
-  const enviar = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!texto.trim() || cargando) return;
-    const nuevos: Msg[] = [...mensajes, { role: "user", content: texto }];
+  useEffect(() => {
+    fin.current?.scrollIntoView({ behavior: "smooth" });
+  }, [mensajes]);
+
+  const enviar = async (contenido: string) => {
+    if (!contenido.trim() || cargando) return;
+    const nuevos: Msg[] = [...mensajes, { role: "user", content: contenido }];
     setMensajes([...nuevos, { role: "assistant", content: "" }]);
     setTexto("");
     setCargando(true);
@@ -57,33 +83,96 @@ export function Chat() {
     }
   };
 
-  if (!abierto)
-    return (
-      <button className="chat-fab" onClick={() => setAbierto(true)}>
-        Asistente
-      </button>
-    );
-
   return (
-    <aside className="chat">
-      <header>
-        Asistente DREA <button onClick={() => setAbierto(false)}>×</button>
-      </header>
-      <div className="chat-mensajes">
-        {mensajes.map((m, i) => (
-          <p key={i} className={m.role}>
-            {m.content || "…"}
-          </p>
-        ))}
-      </div>
-      <form onSubmit={enviar}>
-        <input
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          placeholder="Escribe tu consulta"
-        />
-        <button disabled={cargando}>Enviar</button>
-      </form>
-    </aside>
+    <>
+      {!abierto && (
+        <Button
+          size="lg"
+          className="fixed right-5 bottom-5 z-20 h-12 rounded-full px-5 shadow-lg"
+          onClick={() => onCambiar(true)}
+        >
+          <MessageCircleIcon /> Asistente
+        </Button>
+      )}
+      <Sheet open={abierto} onOpenChange={onCambiar}>
+        <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-md">
+          <SheetHeader className="border-b">
+            <div className="flex items-center gap-3">
+              <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
+                <BotIcon className="size-5" />
+              </div>
+              <div>
+                <SheetTitle>Asistente DREA</SheetTitle>
+                <SheetDescription>
+                  Respuestas generadas con IA. Verifica los datos importantes.
+                </SheetDescription>
+              </div>
+            </div>
+          </SheetHeader>
+          <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
+            {mensajes.length === 0 && (
+              <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center">
+                <p className="text-sm text-muted-foreground">
+                  Hola, ¿en qué te ayudo? Puedes empezar con una de estas
+                  preguntas:
+                </p>
+                {SUGERENCIAS.map((s) => (
+                  <Button
+                    key={s}
+                    variant="outline"
+                    size="sm"
+                    className="h-auto w-full py-2 whitespace-normal"
+                    onClick={() => enviar(s)}
+                  >
+                    {s}
+                  </Button>
+                ))}
+              </div>
+            )}
+            {mensajes.map((m, i) => (
+              <div
+                key={i}
+                className={cn(
+                  "max-w-[85%] rounded-2xl px-3.5 py-2 text-sm whitespace-pre-wrap",
+                  m.role === "user"
+                    ? "self-end rounded-br-sm bg-primary text-primary-foreground"
+                    : "self-start rounded-bl-sm bg-muted",
+                )}
+              >
+                {m.content || (
+                  <span className="inline-flex gap-1">
+                    <span className="size-1.5 animate-bounce rounded-full bg-current" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:150ms]" />
+                    <span className="size-1.5 animate-bounce rounded-full bg-current [animation-delay:300ms]" />
+                  </span>
+                )}
+              </div>
+            ))}
+            <div ref={fin} />
+          </div>
+          <form
+            className="flex gap-2 border-t p-3"
+            onSubmit={(e) => {
+              e.preventDefault();
+              enviar(texto);
+            }}
+          >
+            <Input
+              value={texto}
+              onChange={(e) => setTexto(e.target.value)}
+              placeholder="Escribe tu consulta"
+              autoFocus
+            />
+            <Button
+              size="icon"
+              disabled={cargando || !texto.trim()}
+              aria-label="Enviar"
+            >
+              <SendHorizontalIcon />
+            </Button>
+          </form>
+        </SheetContent>
+      </Sheet>
+    </>
   );
 }

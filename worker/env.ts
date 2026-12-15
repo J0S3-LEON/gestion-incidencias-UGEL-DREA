@@ -8,7 +8,22 @@ export interface Env {
   AI_MODEL: string;
 }
 
-export type Rol = "ADMIN" | "DREA" | "UGEL" | "ESPECIALISTA" | "DIRECTOR";
+export type Rol =
+  | "ADMIN"
+  | "DREA"
+  | "UGEL"
+  | "ESPECIALISTA"
+  | "DIRECTOR"
+  | "DOCENTE";
+
+export const ROLES: Rol[] = [
+  "ADMIN",
+  "DREA",
+  "UGEL",
+  "ESPECIALISTA",
+  "DIRECTOR",
+  "DOCENTE",
+];
 
 export interface Usuario {
   id: number;

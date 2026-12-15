@@ -1,13 +1,17 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import type { AppEnv, Rol, Usuario } from "../env";
+import { ROLES, type AppEnv, type Rol, type Usuario } from "../env";
 import { requireRol } from "../lib/auth";
 import { auditar } from "../lib/auditoria";
-import { puedeGestionar, rolesAsignables, rolSinUgel } from "../lib/permisos";
+import {
+  puedeGestionar,
+  rolConInstitucion,
+  rolesAsignables,
+  rolSinUgel,
+} from "../lib/permisos";
 import { LIMITE_EXPORTACION, leerMotivo } from "../lib/http";
 
 const POR_PAGINA = 20;
-const ROLES: Rol[] = ["ADMIN", "DREA", "UGEL", "ESPECIALISTA", "DIRECTOR"];
 
 const COLUMNAS = `u.id, u.email, u.nombres, u.rol, u.ugel_id, g.nombre AS ugel, u.institucion_id, i.nombre AS institucion,
   i.codigo_modular, u.activo, u.firebase_uid IS NOT NULL AS vinculado, u.creado_en`;
@@ -92,14 +96,14 @@ export const adminUsuarios = new Hono<AppEnv>()
       return c.json({ error: "UGEL no existe" }, 400);
 
     let institucionId: number | null = null;
-    if (rol === "DIRECTOR") {
+    if (rolConInstitucion(rol)) {
       const ie = await db
         .prepare("SELECT id FROM institucion WHERE id = ?1 AND ugel_id = ?2 AND activo = 1")
         .bind(Number(body.institucion_id ?? otro.institucion_id) || 0, ugelId)
         .first<{ id: number }>();
       if (!ie)
         return c.json(
-          { error: "Un director necesita una institución activa de esa UGEL" },
+          { error: "Ese rol necesita una institución activa de esa UGEL" },
           400,
         );
       institucionId = ie.id;

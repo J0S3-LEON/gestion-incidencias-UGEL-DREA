@@ -1,4 +1,13 @@
-export const CARGOS = ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA"] as const;
+export const CARGOS = [
+  "DIRECTOR",
+  "DOCENTE",
+  "ESPECIALISTA",
+  "UGEL",
+  "DREA",
+] as const;
+/** Cargos que piden los datos de la institución en la solicitud. */
+const conInstitucion = (cargo: string) =>
+  cargo === "DIRECTOR" || cargo === "DOCENTE";
 export type Cargo = (typeof CARGOS)[number];
 
 export interface SolicitudAccesoInput {
@@ -45,7 +54,7 @@ export function validarSolicitudAcceso(
   if (!CARGOS.includes(cargo)) campos.cargo = "Selecciona un cargo";
   if (!Number.isInteger(ugel_id) || ugel_id <= 0)
     campos.ugel_id = "Selecciona una UGEL";
-  if (cargo === "DIRECTOR") {
+  if (conInstitucion(cargo)) {
     if (!/^\d{7}$/.test(codigo_modular))
       campos.codigo_modular = "El código modular debe tener 7 dígitos";
     if (nombre_institucion.length < 3)
@@ -63,8 +72,8 @@ export function validarSolicitudAcceso(
       celular: celular || null,
       cargo,
       ugel_id,
-      codigo_modular: cargo === "DIRECTOR" ? codigo_modular : null,
-      nombre_institucion: cargo === "DIRECTOR" ? nombre_institucion : null,
+      codigo_modular: conInstitucion(cargo) ? codigo_modular : null,
+      nombre_institucion: conInstitucion(cargo) ? nombre_institucion : null,
       motivo: motivo || null,
     },
   };

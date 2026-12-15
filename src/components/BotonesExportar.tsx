@@ -1,5 +1,9 @@
 import { useState } from "react";
+import { FileSpreadsheetIcon, FileTextIcon } from "lucide-react";
+import { toast } from "sonner";
 import { exportarExcel, exportarPDF, type Columna } from "../lib/exportar";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 
 /** Botones Excel/PDF: piden las filas al servidor (con los filtros activos) y generan el archivo. */
 export function BotonesExportar<T>({
@@ -24,26 +28,29 @@ export function BotonesExportar<T>({
         columnas,
         filas,
       );
+      toast.success(`Se exportaron ${filas.length} registros`);
+    } catch {
+      toast.error("No se pudo generar el archivo");
     } finally {
       setOcupado("");
     }
   };
   return (
-    <div className="fila">
-      <button
-        className="secundario"
+    <>
+      <Button
+        variant="outline"
         disabled={!!ocupado}
         onClick={() => ejecutar("xlsx")}
       >
-        {ocupado === "xlsx" ? "Generando…" : "Excel"}
-      </button>
-      <button
-        className="secundario"
+        {ocupado === "xlsx" ? <Spinner /> : <FileSpreadsheetIcon />} Excel
+      </Button>
+      <Button
+        variant="outline"
         disabled={!!ocupado}
         onClick={() => ejecutar("pdf")}
       >
-        {ocupado === "pdf" ? "Generando…" : "PDF"}
-      </button>
-    </div>
+        {ocupado === "pdf" ? <Spinner /> : <FileTextIcon />} PDF
+      </Button>
+    </>
   );
 }

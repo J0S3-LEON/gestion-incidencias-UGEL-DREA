@@ -1,10 +1,30 @@
-export type Rol = "ADMIN" | "DREA" | "UGEL" | "ESPECIALISTA" | "DIRECTOR";
+export type Rol =
+  | "ADMIN"
+  | "DREA"
+  | "UGEL"
+  | "ESPECIALISTA"
+  | "DIRECTOR"
+  | "DOCENTE";
+export const ROLES: Rol[] = [
+  "ADMIN",
+  "DREA",
+  "UGEL",
+  "ESPECIALISTA",
+  "DIRECTOR",
+  "DOCENTE",
+];
+/** Directores y docentes pertenecen a una institución (igual que worker/lib/permisos.ts). */
+export const rolConInstitucion = (rol: Rol) =>
+  rol === "DIRECTOR" || rol === "DOCENTE";
 export interface Usuario {
   id: number;
   nombres: string;
   rol: Rol;
   ugel_id: number | null;
   institucion_id: number | null;
+  email?: string;
+  ugel?: string | null;
+  institucion?: string | null;
 }
 export interface Me {
   uid: string;
@@ -49,6 +69,7 @@ export const ROL_LABEL: Record<Rol, string> = {
   UGEL: "Funcionario UGEL",
   ESPECIALISTA: "Especialista",
   DIRECTOR: "Director(a)",
+  DOCENTE: "Docente",
 };
 export type EstadoAcceso = "PENDIENTE" | "APROBADA" | "RECHAZADA" | "ANULADA";
 export interface UsuarioAdmin {
@@ -75,9 +96,10 @@ export interface EventoHistorial {
 /** Roles que cada revisor puede asignar (mismo criterio que worker/lib/permisos.ts). */
 export function rolesAsignables(rol: Rol): Rol[] {
   if (rol === "ADMIN")
-    return ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA", "ADMIN"];
-  if (rol === "DREA") return ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA"];
-  if (rol === "UGEL") return ["DIRECTOR", "ESPECIALISTA"];
+    return ["DOCENTE", "DIRECTOR", "ESPECIALISTA", "UGEL", "DREA", "ADMIN"];
+  if (rol === "DREA")
+    return ["DOCENTE", "DIRECTOR", "ESPECIALISTA", "UGEL", "DREA"];
+  if (rol === "UGEL") return ["DOCENTE", "DIRECTOR", "ESPECIALISTA"];
   return [];
 }
 export const NIVELES = ["INICIAL", "PRIMARIA", "SECUNDARIA", "CETPRO", "OTRO"];

@@ -1,9 +1,9 @@
 import { Hono } from "hono";
-import type { AppEnv } from "../env";
+import { ROLES, type AppEnv } from "../env";
 import { requireRol } from "../lib/auth";
 
 const SYSTEM_PROMPT = `Eres el asistente virtual del Sistema de Gestión y Seguimiento de Servicios Educativos
-de la Dirección Regional de Educación de Ayacucho (DREA). Ayudas a directores, especialistas y personal
+de la Dirección Regional de Educación de Ayacucho (DREA). Ayudas a directores, docentes, especialistas y personal
 de las UGEL a registrar solicitudes e incidencias, consultar su estado y entender los servicios.
 Responde en español, de forma breve y clara. Si no sabes algo, dilo y sugiere contactar a la UGEL.`;
 
@@ -12,7 +12,7 @@ type Msg = { role: "user" | "assistant"; content: string };
 // Solo usuarios registrados: evita que cualquier cuenta de Google consuma la cuota de IA.
 export const chat = new Hono<AppEnv>().post(
   "/",
-  requireRol("ADMIN", "DREA", "UGEL", "ESPECIALISTA", "DIRECTOR"),
+  requireRol(...ROLES),
   async (c) => {
     const body = await c.req.json<{ messages: Msg[] }>();
     const historial = (body.messages ?? []).slice(-10).map((m) => ({

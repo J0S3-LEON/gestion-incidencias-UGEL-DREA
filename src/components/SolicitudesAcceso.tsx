@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
+import { CircleAlertIcon, MailIcon, PhoneIcon } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "../lib/api";
 import type { Columna } from "../lib/exportar";
 import {
   NIVELES,
   ROL_LABEL,
+  rolConInstitucion,
   rolesAsignables,
   type EstadoAcceso,
   type EventoHistorial,
@@ -14,6 +17,34 @@ import {
   type Usuario,
 } from "../lib/tipos";
 import { BotonesExportar } from "./BotonesExportar";
+import {
+  Campo,
+  DosLineas,
+  Estado,
+  FilaVacia,
+  Modal,
+  Paginacion,
+  Seccion,
+  Seleccion,
+  errorDe,
+  type Tono,
+} from "./comun";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { NativeSelectOption } from "@/components/ui/native-select";
+import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 
 const ESTADOS: EstadoAcceso[] = [
   "PENDIENTE",
@@ -21,6 +52,12 @@ const ESTADOS: EstadoAcceso[] = [
   "RECHAZADA",
   "ANULADA",
 ];
+const TONO: Record<EstadoAcceso, Tono> = {
+  PENDIENTE: "pendiente",
+  APROBADA: "ok",
+  RECHAZADA: "error",
+  ANULADA: "neutro",
+};
 const titulo = (e: string) => e.charAt(0) + e.slice(1).toLowerCase();
 
 const COLUMNAS: Columna<SolicitudAcceso>[] = [
@@ -63,12 +100,15 @@ export function SolicitudesAcceso({ yo }: { yo: Usuario }) {
     cargar();
   }, [cargar]);
 
-  const paginas = Math.max(1, Math.ceil(total / 20));
-
   return (
-    <section className="tarjeta">
-      <div className="cabecera">
-        <h2>Solicitudes de acceso</h2>
+    <Seccion
+      titulo="Bandeja de solicitudes"
+      descripcion={
+        yo.rol === "UGEL"
+          ? "Solicitudes de tu UGEL"
+          : "Solicitudes de toda la región"
+      }
+      acciones={
         <BotonesExportar
           nombre={`solicitudes-acceso-${estado.toLowerCase()}`}
           titulo={`Solicitudes de acceso (${titulo(estado)})`}
@@ -79,107 +119,98 @@ export function SolicitudesAcceso({ yo }: { yo: Usuario }) {
             )
           }
         />
-      </div>
-      <div className="tabs">
-        {ESTADOS.map((e) => (
-          <button
-            key={e}
-            className={e === estado ? "activo" : "secundario"}
-            onClick={() => {
-              setEstado(e);
-              setPagina(1);
-            }}
-          >
-            {titulo(e)}
-          </button>
-        ))}
-      </div>
-      {cargando ? (
-        <p>Cargando…</p>
-      ) : datos.length === 0 ? (
-        <p className="ayuda">No hay solicitudes en este estado.</p>
-      ) : (
-        <div className="tabla-scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Código</th>
-                <th>Solicitante</th>
-                <th>Cargo</th>
-                <th>UGEL</th>
-                <th>Institución</th>
-                <th>Fecha</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody>
-              {datos.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.codigo}</td>
-                  <td>
-                    {s.nombres}
-                    <br />
-                    <small>
-                      {s.email} · DNI {s.dni}
-                    </small>
-                  </td>
-                  <td>{ROL_LABEL[s.cargo]}</td>
-                  <td>{s.ugel}</td>
-                  <td>
-                    {s.nombre_institucion ? (
-                      <>
-                        {s.nombre_institucion}
-                        <br />
-                        <small>{s.codigo_modular}</small>
-                      </>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td>
+      }
+    >
+      <Tabs
+        value={estado}
+        onValueChange={(v) => {
+          setEstado(v as EstadoAcceso);
+          setPagina(1);
+        }}
+      >
+        <TabsList>
+          {ESTADOS.map((e) => (
+            <TabsTrigger key={e} value={e}>
+              {titulo(e)}s
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader className="bg-muted/50">
+            <TableRow>
+              <TableHead>Solicitante</TableHead>
+              <TableHead>Cargo</TableHead>
+              <TableHead>UGEL / Institución</TableHead>
+              <TableHead>Fecha</TableHead>
+              <TableHead className="text-right">Acción</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {cargando &&
+              Array.from({ length: 4 }).map((_, i) => (
+                <TableRow key={i}>
+                  <TableCell colSpan={5}>
+                    <Skeleton className="h-8 w-full" />
+                  </TableCell>
+                </TableRow>
+              ))}
+            {!cargando && datos.length === 0 && (
+              <FilaVacia
+                columnas={5}
+                titulo={`No hay solicitudes ${titulo(estado).toLowerCase()}s`}
+                texto={
+                  estado === "PENDIENTE"
+                    ? "Cuando alguien pida acceso aparecerá aquí."
+                    : undefined
+                }
+              />
+            )}
+            {!cargando &&
+              datos.map((s) => (
+                <TableRow
+                  key={s.id}
+                  className="cursor-pointer"
+                  onClick={() => setSel(s)}
+                >
+                  <TableCell>
+                    <DosLineas
+                      principal={s.nombres}
+                      secundario={`${s.codigo} · ${s.email}`}
+                    />
+                  </TableCell>
+                  <TableCell>{ROL_LABEL[s.cargo]}</TableCell>
+                  <TableCell>
+                    <DosLineas
+                      principal={s.ugel}
+                      secundario={
+                        s.nombre_institucion &&
+                        `${s.nombre_institucion} (${s.codigo_modular})`
+                      }
+                    />
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">
                     {s.creado_en.slice(0, 10)}
-                    {s.comentario_revision && (
-                      <>
-                        <br />
-                        <small>{s.comentario_revision}</small>
-                      </>
-                    )}
-                  </td>
-                  <td>
-                    <button
-                      className={s.estado === "PENDIENTE" ? "" : "secundario"}
-                      onClick={() => setSel(s)}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <Button
+                      size="sm"
+                      variant={s.estado === "PENDIENTE" ? "default" : "outline"}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setSel(s);
+                      }}
                     >
                       {s.estado === "PENDIENTE" ? "Revisar" : "Ver"}
-                    </button>
-                  </td>
-                </tr>
+                    </Button>
+                  </TableCell>
+                </TableRow>
               ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-      {paginas > 1 && (
-        <div className="paginacion">
-          <button
-            className="secundario"
-            disabled={pagina <= 1}
-            onClick={() => setPagina(pagina - 1)}
-          >
-            Anterior
-          </button>
-          <span>
-            {pagina} / {paginas}
-          </span>
-          <button
-            className="secundario"
-            disabled={pagina >= paginas}
-            onClick={() => setPagina(pagina + 1)}
-          >
-            Siguiente
-          </button>
-        </div>
-      )}
+          </TableBody>
+        </Table>
+      </div>
+      <Paginacion pagina={pagina} total={total} onCambiar={setPagina} />
       {sel && (
         <Detalle
           s={sel}
@@ -190,7 +221,7 @@ export function SolicitudesAcceso({ yo }: { yo: Usuario }) {
           }}
         />
       )}
-    </section>
+    </Seccion>
   );
 }
 
@@ -201,6 +232,13 @@ const ACCION_LABEL: Record<string, string> = {
   ANULAR: "Anuló",
   REACTIVAR: "Reactivó (volvió a pendiente)",
   REVERTIR_APROBACION: "Revirtió la aprobación",
+};
+
+const MENSAJE_EXITO: Record<string, string> = {
+  aprobar: "Solicitud aprobada: el usuario ya puede activar su cuenta",
+  rechazar: "Solicitud rechazada",
+  anular: "Solicitud anulada",
+  reabrir: "La solicitud volvió a pendiente",
 };
 
 function Detalle({
@@ -216,6 +254,7 @@ function Detalle({
   const [motivo, setMotivo] = useState("");
   const [error, setError] = useState("");
   const [ocupado, setOcupado] = useState(false);
+  const [confirmar, setConfirmar] = useState(false);
 
   useEffect(() => {
     api(`/admin/solicitudes-acceso/${s.id}/historial`)
@@ -231,48 +270,75 @@ function Detalle({
       body: JSON.stringify(body),
     });
     setOcupado(false);
-    if (r.ok) onCerrar(true);
-    else setError((await r.json()).error ?? "No se pudo completar");
+    if (r.ok) {
+      toast.success(MENSAJE_EXITO[accion] ?? "Listo");
+      onCerrar(true);
+    } else setError(await errorDe(r));
   };
 
   const motivoOk = motivo.trim().length >= 5;
 
   return (
-    <div className="modal-fondo" onClick={() => onCerrar(false)}>
-      <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <div className="cabecera">
-          <h3>{s.codigo}</h3>
-          <span className={`estado ${s.estado.toLowerCase()}`}>
-            {titulo(s.estado)}
+    <Modal
+      ancho="sm:max-w-2xl"
+      onCerrar={() => onCerrar(false)}
+      titulo={
+        <span className="flex items-center gap-3">
+          {s.nombres} <Estado tono={TONO[s.estado]}>{titulo(s.estado)}</Estado>
+        </span>
+      }
+      descripcion={`${s.codigo} · registrada el ${s.creado_en.slice(0, 10)}`}
+    >
+      <div className="grid gap-3 rounded-lg border bg-muted/30 p-4 text-sm sm:grid-cols-2">
+        <Dato etiqueta="Solicita">{ROL_LABEL[s.cargo]}</Dato>
+        <Dato etiqueta="UGEL">{s.ugel}</Dato>
+        <Dato etiqueta="DNI">{s.dni}</Dato>
+        <Dato etiqueta="Contacto">
+          <span className="flex flex-col">
+            <span className="flex items-center gap-1.5">
+              <MailIcon className="size-3.5 text-muted-foreground" /> {s.email}
+            </span>
+            {s.celular && (
+              <span className="flex items-center gap-1.5">
+                <PhoneIcon className="size-3.5 text-muted-foreground" />{" "}
+                {s.celular}
+              </span>
+            )}
           </span>
-        </div>
-        <p>
-          <strong>{s.nombres}</strong> · {s.email} · DNI {s.dni}
-          {s.celular && ` · ${s.celular}`}
-        </p>
-        <p>
-          Solicita: <strong>{ROL_LABEL[s.cargo]}</strong> en {s.ugel}
-        </p>
+        </Dato>
         {s.nombre_institucion && (
-          <p>
-            I.E.: {s.nombre_institucion} ({s.codigo_modular})
-          </p>
+          <Dato etiqueta="Institución" className="sm:col-span-2">
+            {s.nombre_institucion} ({s.codigo_modular})
+          </Dato>
         )}
-        {s.motivo && <p className="ayuda">“{s.motivo}”</p>}
-
-        {s.estado === "PENDIENTE" && (
-          <Aprobar
-            s={s}
-            yo={yo}
-            ocupado={ocupado}
-            onAprobar={(b) => enviar("aprobar", b)}
-          />
+        {s.motivo && (
+          <Dato etiqueta="Motivo del solicitante" className="sm:col-span-2">
+            “{s.motivo}”
+          </Dato>
         )}
+      </div>
 
-        <hr />
-        <label>
-          Motivo{s.estado === "PENDIENTE" ? " (para rechazar o anular)" : ""}
-          <textarea
+      {s.estado === "PENDIENTE" && (
+        <Aprobar
+          s={s}
+          yo={yo}
+          ocupado={ocupado}
+          onAprobar={(b) => enviar("aprobar", b)}
+        />
+      )}
+
+      <Separator />
+      <div className="flex flex-col gap-3">
+        <Campo
+          label={
+            s.estado === "PENDIENTE"
+              ? "Motivo (para rechazar o anular)"
+              : s.estado === "APROBADA"
+                ? "Motivo para revertir la aprobación"
+                : "Motivo para reactivar"
+          }
+        >
+          <Textarea
             rows={2}
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}
@@ -282,77 +348,118 @@ function Detalle({
                 : "Ej.: Se rechazó por un error de verificación"
             }
           />
-        </label>
-        <div className="fila">
+        </Campo>
+        <div className="flex flex-wrap gap-2">
           {s.estado === "PENDIENTE" ? (
             <>
-              <button
-                className="peligro"
+              <Button
+                variant="destructive"
                 disabled={ocupado || !motivoOk}
                 onClick={() => enviar("rechazar", { comentario: motivo })}
               >
                 Rechazar
-              </button>
-              <button
-                className="secundario"
+              </Button>
+              <Button
+                variant="outline"
                 disabled={ocupado || !motivoOk}
                 onClick={() => enviar("anular", { motivo })}
               >
                 Anular
-              </button>
+              </Button>
             </>
           ) : s.estado === "APROBADA" ? (
-            <button
-              className="peligro"
-              disabled={ocupado || !motivoOk}
-              onClick={() =>
-                confirm(
-                  "Se desactivará el usuario creado y la solicitud volverá a pendiente. ¿Continuar?",
-                ) && enviar("reabrir", { motivo })
-              }
-            >
-              Revertir aprobación
-            </button>
+            confirmar ? (
+              <>
+                <Button
+                  variant="destructive"
+                  disabled={ocupado}
+                  onClick={() => enviar("reabrir", { motivo })}
+                >
+                  Sí, revertir y desactivar usuario
+                </Button>
+                <Button variant="ghost" onClick={() => setConfirmar(false)}>
+                  Cancelar
+                </Button>
+              </>
+            ) : (
+              <Button
+                variant="destructive"
+                disabled={ocupado || !motivoOk}
+                onClick={() => setConfirmar(true)}
+              >
+                Revertir aprobación
+              </Button>
+            )
           ) : (
-            <button
+            <Button
               disabled={ocupado || !motivoOk}
               onClick={() => enviar("reabrir", { motivo })}
             >
               Reactivar (volver a pendiente)
-            </button>
+            </Button>
           )}
-          <button className="secundario" onClick={() => onCerrar(false)}>
-            Cerrar
-          </button>
         </div>
-        {error && <p className="error">{error}</p>}
+        {confirmar && (
+          <p className="text-sm text-muted-foreground">
+            Se desactivará el usuario creado y la solicitud volverá a pendiente.
+          </p>
+        )}
+        {error && (
+          <Alert variant="destructive">
+            <CircleAlertIcon />
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+      </div>
 
-        <hr />
-        <h4>Historial</h4>
-        <ol className="historial">
+      <Separator />
+      <div className="flex flex-col gap-3">
+        <h4 className="text-sm font-medium">Historial</h4>
+        <ol className="relative ml-1.5 flex flex-col gap-4 border-l pl-5">
           {historial.map((h, i) => (
-            <li key={i}>
-              <small>{h.creado_en}</small> ·{" "}
-              <strong>{ACCION_LABEL[h.accion] ?? h.accion}</strong>
-              {h.usuario ? ` · ${h.usuario}` : " · solicitante"}
+            <li key={i} className="relative text-sm">
+              <span className="absolute top-1.5 -left-[25px] size-2.5 rounded-full border-2 border-background bg-primary" />
+              <p>
+                <span className="font-medium">
+                  {ACCION_LABEL[h.accion] ?? h.accion}
+                </span>
+                <span className="text-muted-foreground">
+                  {" "}
+                  · {h.usuario ?? "solicitante"}
+                </span>
+              </p>
+              <p className="text-xs text-muted-foreground">{h.creado_en}</p>
               {h.detalle?.motivo && (
-                <>
-                  <br />
-                  <small>“{h.detalle.motivo}”</small>
-                </>
+                <p className="mt-1 text-muted-foreground">
+                  “{h.detalle.motivo}”
+                </p>
               )}
               {h.detalle?.rol && (
-                <>
-                  <br />
-                  <small>
-                    Rol: {ROL_LABEL[h.detalle.rol as Rol] ?? h.detalle.rol}
-                  </small>
-                </>
+                <p className="mt-1 text-muted-foreground">
+                  Rol: {ROL_LABEL[h.detalle.rol as Rol] ?? h.detalle.rol}
+                </p>
               )}
             </li>
           ))}
         </ol>
       </div>
+    </Modal>
+  );
+}
+
+function Dato({
+  etiqueta,
+  children,
+  className,
+}: {
+  etiqueta: string;
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={className}>
+      <p className="text-xs text-muted-foreground">{etiqueta}</p>
+      <div className="font-medium">{children}</div>
     </div>
   );
 }
@@ -397,94 +504,87 @@ function Aprobar({
   }, [ugelId, s.codigo_modular]);
 
   const sinUgel = rol === "ADMIN" || rol === "DREA";
+  const conIE = rolConInstitucion(rol);
   return (
-    <>
-      <hr />
-      <div className="grid2">
-        <label>
-          Rol a asignar
-          <select value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+    <div className="flex flex-col gap-4 rounded-lg border border-primary/20 bg-primary/5 p-4">
+      <h4 className="text-sm font-medium">Aprobar y asignar</h4>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Campo label="Rol a asignar">
+          <Seleccion value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
             {roles.map((r) => (
-              <option key={r} value={r}>
+              <NativeSelectOption key={r} value={r}>
                 {ROL_LABEL[r]}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
-        </label>
+          </Seleccion>
+        </Campo>
         {!sinUgel && (
-          <label>
-            UGEL
-            <select
+          <Campo label="UGEL">
+            <Seleccion
               value={ugelId}
               onChange={(e) => setUgelId(e.target.value)}
               disabled={yo.rol === "UGEL"}
             >
               {ugels.map((u) => (
-                <option key={u.id} value={u.id}>
+                <NativeSelectOption key={u.id} value={u.id}>
                   {u.nombre}
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
-          </label>
+            </Seleccion>
+          </Campo>
         )}
-        {rol === "DIRECTOR" && (
-          <label className="col2">
-            Institución
-            <select value={ieId} onChange={(e) => setIeId(e.target.value)}>
-              <option value="">Selecciona…</option>
+        {conIE && (
+          <Campo label="Institución" className="sm:col-span-2">
+            <Seleccion value={ieId} onChange={(e) => setIeId(e.target.value)}>
+              <NativeSelectOption value="">Selecciona…</NativeSelectOption>
               {ies.map((i) => (
-                <option key={i.id} value={i.id}>
+                <NativeSelectOption key={i.id} value={i.id}>
                   {i.codigo_modular} · {i.nombre}
-                </option>
+                </NativeSelectOption>
               ))}
               {s.codigo_modular &&
                 !ies.some((i) => i.codigo_modular === s.codigo_modular) && (
-                  <option value="nueva">
+                  <NativeSelectOption value="nueva">
                     + Registrar “{s.nombre_institucion}” ({s.codigo_modular})
-                  </option>
+                  </NativeSelectOption>
                 )}
-            </select>
-          </label>
+            </Seleccion>
+          </Campo>
         )}
-        {rol === "DIRECTOR" && ieId === "nueva" && (
+        {conIE && ieId === "nueva" && (
           <>
-            <label>
-              Nivel
-              <select value={nivel} onChange={(e) => setNivel(e.target.value)}>
+            <Campo label="Nivel">
+              <Seleccion value={nivel} onChange={(e) => setNivel(e.target.value)}>
                 {NIVELES.map((n) => (
-                  <option key={n}>{n}</option>
+                  <NativeSelectOption key={n}>{n}</NativeSelectOption>
                 ))}
-              </select>
-            </label>
-            <label>
-              Distrito
-              <input
+              </Seleccion>
+            </Campo>
+            <Campo label="Distrito">
+              <Input
                 value={distrito}
                 onChange={(e) => setDistrito(e.target.value)}
               />
-            </label>
+            </Campo>
           </>
         )}
       </div>
-      <button
+      <Button
+        className="self-start"
         disabled={ocupado}
         onClick={() =>
           onAprobar({
             rol,
             ugel_id: Number(ugelId),
             institucion_id:
-              rol === "DIRECTOR" && ieId && ieId !== "nueva"
-                ? Number(ieId)
-                : null,
+              conIE && ieId && ieId !== "nueva" ? Number(ieId) : null,
             nueva_institucion:
-              rol === "DIRECTOR" && ieId === "nueva"
-                ? { nivel, distrito }
-                : null,
+              conIE && ieId === "nueva" ? { nivel, distrito } : null,
           })
         }
       >
-        Aprobar
-      </button>
-    </>
+        Aprobar solicitud
+      </Button>
+    </div>
   );
 }

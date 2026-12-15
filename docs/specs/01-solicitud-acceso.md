@@ -12,14 +12,14 @@ Que una persona sin cuenta pueda pedir acceso al sistema sin que el registro sea
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Visitante (sin sesión) | Enviar una solicitud de acceso. Ver la lista de UGEL.                                                                                                               |
 | ADMIN, DREA            | Ver, aprobar y rechazar solicitudes de toda la región. Asignar cualquier rol, salvo ADMIN: solo un ADMIN puede crear otro ADMIN (evita la escalada de privilegios). |
-| UGEL                   | Ver, aprobar y rechazar solicitudes de su UGEL. Solo asigna los roles DIRECTOR o ESPECIALISTA.                                                                      |
+| UGEL                   | Ver, aprobar y rechazar solicitudes de su UGEL. Solo asigna los roles DIRECTOR, DOCENTE o ESPECIALISTA.                                                             |
 | Solicitante aprobado   | Activar su cuenta (Google o contraseña) e ingresar.                                                                                                                 |
 
 ## 3. Historias de usuario y criterios de aceptación
 
 **HU-01.1 Solicitar acceso.** Como director o especialista sin cuenta, quiero pedir acceso desde el login para poder usar el sistema.
 
-- El formulario pide nombres y apellidos, DNI (8 dígitos), correo, celular (9 dígitos, opcional), cargo solicitado (DIRECTOR, ESPECIALISTA, UGEL, DREA), UGEL, y el código modular y nombre de la institución si el cargo es DIRECTOR. También tiene un campo de motivo (opcional, máximo 500 caracteres).
+- El formulario pide nombres y apellidos, DNI (8 dígitos), correo, celular (9 dígitos, opcional), cargo solicitado (DIRECTOR, DOCENTE, ESPECIALISTA, UGEL, DREA), UGEL, y el código modular y nombre de la institución si el cargo es DIRECTOR o DOCENTE. También tiene un campo de motivo (opcional, máximo 500 caracteres).
 - Si los datos son inválidos, responde 400 con el detalle de cada campo.
 - Si el correo ya tiene un usuario activo o una solicitud PENDIENTE, responde 409 con un mensaje claro.
 - Cada IP puede enviar como máximo 5 solicitudes por minuto. Pasado ese límite responde 429.
@@ -32,9 +32,9 @@ Que una persona sin cuenta pueda pedir acceso al sistema sin que el registro sea
 
 **HU-01.3 Aprobar.** Como responsable, quiero aprobar una solicitud y asignar el rol.
 
-- Al aprobar se elige el rol, la UGEL y, si el rol es DIRECTOR, la institución. La institución puede ser una existente o una nueva creada con el código modular de la solicitud más el nivel y el distrito.
+- Al aprobar se elige el rol, la UGEL y, si el rol es DIRECTOR o DOCENTE, la institución. La institución puede ser una existente o una nueva creada con el código modular de la solicitud más el nivel y el distrito.
 - Se crea el `usuario` (con `firebase_uid` vacío) y la solicitud pasa a APROBADA con quién la revisó y cuándo.
-- Si un UGEL intenta asignar un rol distinto de DIRECTOR o ESPECIALISTA, o actuar fuera de su UGEL, responde 403.
+- Si un UGEL intenta asignar un rol distinto de DIRECTOR, DOCENTE o ESPECIALISTA, o actuar fuera de su UGEL, responde 403.
 - Solo se pueden revisar solicitudes PENDIENTES. En cualquier otro estado responde 409.
 - Todo queda registrado en `auditoria`.
 
