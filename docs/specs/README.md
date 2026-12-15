@@ -22,7 +22,7 @@ Módulos previstos (según la propuesta):
 - [x] 05-solicitudes-incidencias (`05-solicitudes-incidencias.md`: registro, flujo de estados, derivación, escalamiento, días hábiles)
 - [x] 06-seguimiento-notificaciones (`06-seguimiento-notificaciones.md`: avisos por acción, comentarios, resumen y recordatorios por cron)
 - [x] 07-actividades-supervision (`07-actividades-supervision.md`: agenda, ejecución con resultados y compromisos)
-- [ ] 08-evidencias (R2)
+- [x] 08-evidencias (`08-evidencias.md`: adjuntos en R2 para solicitudes y actividades, con validación de firma)
 - [ ] 09-reportes-exportacion
 - [ ] 10-asistente-ia
 - [ ] 11-pruebas-de-carga

@@ -12,6 +12,7 @@ import { adminServicios } from "./routes/admin-servicios";
 import { solicitudes } from "./routes/solicitudes";
 import { notificaciones } from "./routes/notificaciones";
 import { actividades } from "./routes/actividades";
+import { evidencias } from "./routes/evidencias";
 import { enviarRecordatorios } from "./lib/notificaciones";
 import { hoyLima } from "./lib/fechas";
 
@@ -55,6 +56,7 @@ privado.route("/admin/servicios", adminServicios);
 privado.route("/solicitudes", solicitudes);
 privado.route("/notificaciones", notificaciones);
 privado.route("/actividades", actividades);
+privado.route("/evidencias", evidencias);
 app.route("/", privado);
 
 app.onError((err, c) => {

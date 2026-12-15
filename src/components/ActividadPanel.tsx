@@ -21,6 +21,7 @@ import {
 } from "../lib/tipos";
 import { COLOR_TIPO, estadoVisible } from "./Actividades";
 import { Campo, Estado, errorDe } from "./comun";
+import { Evidencias } from "./Evidencias";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -228,6 +229,7 @@ export function ActividadPanel({
                 <Compromisos a={a} onCambio={hecho} />
               )}
 
+              <Evidencias destino={{ actividad_id: a.id }} />
               {extra?.(a)}
             </>
           )}

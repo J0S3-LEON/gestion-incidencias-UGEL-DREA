@@ -30,6 +30,7 @@ import {
 } from "../lib/tipos";
 import { Campo, Estado, Seleccion, errorDe } from "./comun";
 import { TONO_ESTADO } from "./Solicitudes";
+import { Evidencias } from "./Evidencias";
 import { cn } from "@/lib/utils";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -158,6 +159,7 @@ const ACCION_HISTORIAL: Record<string, string> = {
   reabrir: "No conforme: reabrió",
   anular: "Anuló",
   comentar: "Comentó",
+  adjuntar: "Adjuntó una evidencia",
 };
 
 /** Detalle de una solicitud en un panel lateral (spec 05, HU-05.3 a HU-05.6). */
@@ -286,6 +288,7 @@ export function SolicitudPanel({
                 />
               )}
 
+              <Evidencias destino={{ solicitud_id: s.id }} onCambio={cargar} />
               {extra?.(s, cargar)}
 
               <Separator />
@@ -563,6 +566,9 @@ function Historial({ eventos }: { eventos: EventoSolicitud[] }) {
               <span className="font-medium">
                 {ACCION_HISTORIAL[h.accion] ?? h.accion}
               </span>
+              {typeof h.detalle?.archivo === "string" && (
+                <span>: {h.detalle.archivo}</span>
+              )}
               {typeof h.detalle?.responsable === "string" && (
                 <span> a {h.detalle.responsable}</span>
               )}

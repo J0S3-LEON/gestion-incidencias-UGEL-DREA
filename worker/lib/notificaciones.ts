@@ -101,6 +101,12 @@ export const REGLAS_AVISO: Record<string, Regla> = {
     destinatarios: ambos,
     mensaje: (s, yo) => ({ otros: `${yo.nombres} comentó en ${ref(s)}` }),
   },
+  adjuntar: {
+    destinatarios: ambos,
+    mensaje: (s, yo) => ({
+      otros: `${yo.nombres} adjuntó una evidencia en ${ref(s)}`,
+    }),
+  },
 };
 
 /**
