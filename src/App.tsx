@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import {
   onAuthStateChanged,
   sendEmailVerification,
@@ -29,14 +29,9 @@ import { api } from "./lib/api";
 import { ROL_LABEL, type Me, type Rol, type Usuario } from "./lib/tipos";
 import { Login } from "./components/Login";
 import { Chat } from "./components/Chat";
-import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
-import { Usuarios } from "./components/Usuarios";
-import { Estructura } from "./components/Estructura";
-import { Servicios } from "./components/Servicios";
-import { Solicitudes, type VistaBandeja } from "./components/Solicitudes";
+import type { VistaBandeja } from "./components/Solicitudes";
 import { Notificaciones } from "./components/Notificaciones";
 import { Seguimiento } from "./components/Seguimiento";
-import { Actividades } from "./components/Actividades";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -76,10 +71,40 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 
+// Vistas cargadas bajo demanda: el bundle inicial solo trae el armazón y el inicio.
+const perezosa = <
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  M extends Record<K, React.ComponentType<any>>,
+  K extends keyof M,
+>(
+  cargar: () => Promise<M>,
+  nombre: K,
+) => lazy(() => cargar().then((m) => ({ default: m[nombre] })));
+const SolicitudesAcceso = perezosa(
+  () => import("./components/SolicitudesAcceso"),
+  "SolicitudesAcceso",
+);
+const Usuarios = perezosa(() => import("./components/Usuarios"), "Usuarios");
+const Estructura = perezosa(
+  () => import("./components/Estructura"),
+  "Estructura",
+);
+const Servicios = perezosa(() => import("./components/Servicios"), "Servicios");
+const Solicitudes = perezosa(
+  () => import("./components/Solicitudes"),
+  "Solicitudes",
+);
+const Actividades = perezosa(
+  () => import("./components/Actividades"),
+  "Actividades",
+);
+const Reportes = perezosa(() => import("./components/Reportes"), "Reportes");
+
 type Vista =
   | "inicio"
   | "solicitudes"
   | "actividades"
+  | "reportes"
   | "servicios"
   | "acceso"
   | "usuarios"
@@ -89,6 +114,7 @@ const GENERALES: Vista[] = [
   "inicio",
   "solicitudes",
   "actividades",
+  "reportes",
   "servicios",
 ];
 const GESTORES: Rol[] = ["ADMIN", "DREA", "UGEL"];
@@ -120,6 +146,13 @@ const VISTAS: Record<
     menu: "Actividades",
     sub: "Visitas, capacitaciones, reuniones y asistencias técnicas con sus compromisos",
     icono: CalendarCheckIcon,
+  },
+  reportes: {
+    titulo: "Reportes e indicadores",
+    menu: "Reportes",
+    sub: "Atención en plazo, satisfacción y ejecución de actividades, exportables",
+    icono: BarChart3Icon,
+    roles: ["ADMIN", "DREA", "UGEL", "ESPECIALISTA", "DIRECTOR"],
   },
   servicios: {
     titulo: "Catálogo de servicios",
@@ -287,6 +320,15 @@ export function App() {
                   icono={CalendarCheckIcon}
                   texto="Actividades"
                 />
+                {disponibles.includes("reportes") && (
+                  <ItemMenu
+                    v="reportes"
+                    actual={actual}
+                    ir={ir}
+                    icono={BarChart3Icon}
+                    texto="Reportes"
+                  />
+                )}
                 <ItemMenu
                   v="servicios"
                   actual={actual}
@@ -359,35 +401,44 @@ export function App() {
               <p className="text-sm text-muted-foreground">{V.sub}</p>
             </div>
           )}
-          {actual === "inicio" && (
-            <Inicio
-              u={u}
-              gestor={gestor}
-              pendientes={pendientes}
-              ir={ir}
-              abrirChat={() => setChatAbierto(true)}
-            />
-          )}
-          {actual === "acceso" && <SolicitudesAcceso yo={u} />}
-          {actual === "usuarios" && <Usuarios yo={u} />}
-          {actual === "estructura" && <Estructura yo={u} />}
-          {actual === "servicios" && <Servicios yo={u} />}
-          {actual === "actividades" && (
-            <Actividades
-              yo={u}
-              abrir={abrir}
-              onAbierta={() => setAbrir(null)}
-            />
-          )}
-          {actual === "solicitudes" && (
-            <Solicitudes
-              key={bandeja ?? ""}
-              yo={u}
-              abrir={abrir}
-              onAbierta={() => setAbrir(null)}
-              vistaInicial={bandeja}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Spinner /> Cargando…
+              </div>
+            }
+          >
+            {actual === "inicio" && (
+              <Inicio
+                u={u}
+                gestor={gestor}
+                pendientes={pendientes}
+                ir={ir}
+                abrirChat={() => setChatAbierto(true)}
+              />
+            )}
+            {actual === "acceso" && <SolicitudesAcceso yo={u} />}
+            {actual === "usuarios" && <Usuarios yo={u} />}
+            {actual === "estructura" && <Estructura yo={u} />}
+            {actual === "servicios" && <Servicios yo={u} />}
+            {actual === "reportes" && <Reportes yo={u} />}
+            {actual === "actividades" && (
+              <Actividades
+                yo={u}
+                abrir={abrir}
+                onAbierta={() => setAbrir(null)}
+              />
+            )}
+            {actual === "solicitudes" && (
+              <Solicitudes
+                key={bandeja ?? ""}
+                yo={u}
+                abrir={abrir}
+                onAbierta={() => setAbrir(null)}
+                vistaInicial={bandeja}
+              />
+            )}
+          </Suspense>
         </div>
       </SidebarInset>
       <Chat abierto={chatAbierto} onCambiar={setChatAbierto} />
@@ -482,15 +533,6 @@ function MenuUsuario({ u, email }: { u: Usuario; email: string }) {
     </SidebarMenu>
   );
 }
-
-const MODULOS_FUTUROS: { titulo: string; texto: string; icono: LucideIcon }[] =
-  [
-    {
-      titulo: "Reportes",
-      texto: "Indicadores por UGEL, institución y área, exportables.",
-      icono: BarChart3Icon,
-    },
-  ];
 
 function TarjetaModulo({
   icono: Icono,
@@ -653,9 +695,14 @@ function Inicio({
             texto="Pregunta sobre trámites, plazos y el uso del sistema."
             onClick={abrirChat}
           />
-          {MODULOS_FUTUROS.map((m) => (
-            <TarjetaModulo key={m.titulo} {...m} proximo />
-          ))}
+          {u.rol !== "DOCENTE" && (
+            <TarjetaModulo
+              icono={BarChart3Icon}
+              titulo="Reportes e indicadores"
+              texto="Atención en plazo, satisfacción y ejecución, exportables."
+              onClick={() => ir("reportes")}
+            />
+          )}
         </div>
       </section>
     </>
