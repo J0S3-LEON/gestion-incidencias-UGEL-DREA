@@ -2,15 +2,23 @@ import { exports } from "cloudflare:workers";
 
 let ipSeq = 0;
 /** Llama al Worker real (rutas, middleware, D1 local). */
-export function llamar(path: string, init: { method?: string; body?: unknown; token?: string; ip?: string } = {}) {
-  const headers: Record<string, string> = { "cf-connecting-ip": init.ip ?? `10.0.0.${++ipSeq}` };
+export function llamar(
+  path: string,
+  init: { method?: string; body?: unknown; token?: string; ip?: string } = {},
+) {
+  const headers: Record<string, string> = {
+    "cf-connecting-ip": init.ip ?? `10.0.0.${++ipSeq}`,
+  };
   if (init.body !== undefined) headers["content-type"] = "application/json";
   if (init.token) headers.Authorization = `Bearer ${init.token}`;
-  return (exports as unknown as { default: Fetcher }).default.fetch(`https://drea.test/api${path}`, {
-    method: init.method ?? "GET",
-    headers,
-    body: init.body === undefined ? undefined : JSON.stringify(init.body),
-  });
+  return (exports as unknown as { default: Fetcher }).default.fetch(
+    `https://drea.test/api${path}`,
+    {
+      method: init.method ?? "GET",
+      headers,
+      body: init.body === undefined ? undefined : JSON.stringify(init.body),
+    },
+  );
 }
 
 export const TOKEN = {

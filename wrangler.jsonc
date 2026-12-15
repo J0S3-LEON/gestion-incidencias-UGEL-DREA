@@ -8,7 +8,7 @@
   // Frontend React (SPA) servido como assets estáticos; /api/* lo atiende el Worker.
   "assets": {
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*"],
   },
 
   // Base de datos relacional (SQLite serverless).
@@ -17,23 +17,25 @@
       "binding": "DB",
       "database_name": "drea-db",
       "database_id": "77918957-cfbe-4279-9ed6-91c15e609ef9",
-      "migrations_dir": "migrations"
-    }
+      "migrations_dir": "migrations",
+    },
   ],
 
   // Evidencias: actas, fotos, documentos.
-  "r2_buckets": [
-    { "binding": "EVIDENCIAS", "bucket_name": "drea-evidencias" }
-  ],
+  "r2_buckets": [{ "binding": "EVIDENCIAS", "bucket_name": "drea-evidencias" }],
 
   // Caché de lecturas frecuentes (catálogos, reportes) y rate limiting simple.
   "kv_namespaces": [
-    { "binding": "CACHE", "id": "b139cdc1da4f431bbc7f049f862b08e9" }
+    { "binding": "CACHE", "id": "b139cdc1da4f431bbc7f049f862b08e9" },
   ],
 
   // Límite de solicitudes en endpoints públicos (por IP).
   "ratelimits": [
-    { "name": "RL_PUBLICO", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+    {
+      "name": "RL_PUBLICO",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
   ],
 
   // Asistente IA (chat dentro del sistema).
@@ -41,12 +43,12 @@
 
   "vars": {
     "FIREBASE_PROJECT_ID": "drea-incidencias",
-    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct"
+    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
   },
 
   // Dominio propio: Cloudflare crea el DNS y el certificado SSL al desplegar.
   "routes": [{ "pattern": "drea.jleonlab.online", "custom_domain": true }],
   "workers_dev": true,
 
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
 }

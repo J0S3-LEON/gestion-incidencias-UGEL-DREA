@@ -29,21 +29,21 @@ Módulos previstos (según la propuesta):
 
 ## Criterios del docente y dónde se cubren
 
-| N° | Criterio | Evidencia en el proyecto |
-|---|---|---|
-| 1 | Problema y requerimientos | `docs/specs/00-*` (a partir de la propuesta) |
-| 2 | Análisis y diseño | Casos de uso, modelo de datos, specs por módulo |
-| 3 | Arquitectura alto y bajo nivel | `docs/arquitectura.md`: diagramas C4 (contexto, contenedores, componentes) |
-| 4 | Desarrollo basado en SDD | Esta carpeta: una spec antes de cada módulo |
-| 5 | Pruebas unitarias e integración | Vitest + `@cloudflare/vitest-pool-workers` (API contra D1 local) |
-| 6 | Pruebas E2E | Playwright sobre los flujos principales |
-| 7 | UI/UX | Diseño responsive; capturas en el informe |
-| 8 | Escalabilidad frontend/backend | Workers serverless en el edge, SPA en el CDN |
-| 9 | Escalabilidad de BD | D1 con índices, paginación, réplicas de lectura (Sessions API) |
-| 10 | Dominio, DNS y CDN | `jleonlab.online` en Cloudflare DNS, subdominio para el sistema |
-| 11 | Caché | KV + Cache API para catálogos y reportes; assets en el CDN |
-| 12 | CI/CD | `.github/workflows/ci.yml` |
-| 13 | Pruebas de carga k6 | `tests/load/*.js` + resultados en el informe |
-| 14 | Código y BD | Este repositorio + `migrations/` |
-| 15 | Informe final | `docs/informe/` |
-| 16 | Presentación | — |
+| N°  | Criterio                        | Evidencia en el proyecto                                                   |
+| --- | ------------------------------- | -------------------------------------------------------------------------- |
+| 1   | Problema y requerimientos       | `docs/specs/00-*` (a partir de la propuesta)                               |
+| 2   | Análisis y diseño               | Casos de uso, modelo de datos, specs por módulo                            |
+| 3   | Arquitectura alto y bajo nivel  | `docs/arquitectura.md`: diagramas C4 (contexto, contenedores, componentes) |
+| 4   | Desarrollo basado en SDD        | Esta carpeta: una spec antes de cada módulo                                |
+| 5   | Pruebas unitarias e integración | Vitest + `@cloudflare/vitest-pool-workers` (API contra D1 local)           |
+| 6   | Pruebas E2E                     | Playwright sobre los flujos principales                                    |
+| 7   | UI/UX                           | Diseño responsive; capturas en el informe                                  |
+| 8   | Escalabilidad frontend/backend  | Workers serverless en el edge, SPA en el CDN                               |
+| 9   | Escalabilidad de BD             | D1 con índices, paginación, réplicas de lectura (Sessions API)             |
+| 10  | Dominio, DNS y CDN              | `jleonlab.online` en Cloudflare DNS, subdominio para el sistema            |
+| 11  | Caché                           | KV + Cache API para catálogos y reportes; assets en el CDN                 |
+| 12  | CI/CD                           | `.github/workflows/ci.yml`                                                 |
+| 13  | Pruebas de carga k6             | `tests/load/*.js` + resultados en el informe                               |
+| 14  | Código y BD                     | Este repositorio + `migrations/`                                           |
+| 15  | Informe final                   | `docs/informe/`                                                            |
+| 16  | Presentación                    | —                                                                          |

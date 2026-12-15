@@ -1,27 +1,81 @@
 export type Rol = "ADMIN" | "DREA" | "UGEL" | "ESPECIALISTA" | "DIRECTOR";
-export interface Usuario { id: number; nombres: string; rol: Rol; ugel_id: number | null; institucion_id: number | null }
-export interface Me { uid: string; email: string; usuario: Usuario | null }
-export interface Ugel { id: number; nombre: string; provincia: string }
-export interface Institucion { id: number; codigo_modular: string; nombre: string; nivel: string; distrito: string; ugel_id: number }
+export interface Usuario {
+  id: number;
+  nombres: string;
+  rol: Rol;
+  ugel_id: number | null;
+  institucion_id: number | null;
+}
+export interface Me {
+  uid: string;
+  email: string;
+  usuario: Usuario | null;
+}
+export interface Ugel {
+  id: number;
+  nombre: string;
+  provincia: string;
+}
+export interface Institucion {
+  id: number;
+  codigo_modular: string;
+  nombre: string;
+  nivel: string;
+  distrito: string;
+  ugel_id: number;
+}
 export interface SolicitudAcceso {
-  id: number; codigo: string; nombres: string; dni: string; email: string; celular: string | null;
-  cargo: Rol; ugel_id: number; ugel: string; codigo_modular: string | null; nombre_institucion: string | null;
-  motivo: string | null; estado: EstadoAcceso; comentario_revision: string | null; revisado_por: string | null;
-  creado_en: string; revisado_en: string | null;
+  id: number;
+  codigo: string;
+  nombres: string;
+  dni: string;
+  email: string;
+  celular: string | null;
+  cargo: Rol;
+  ugel_id: number;
+  ugel: string;
+  codigo_modular: string | null;
+  nombre_institucion: string | null;
+  motivo: string | null;
+  estado: EstadoAcceso;
+  comentario_revision: string | null;
+  revisado_por: string | null;
+  creado_en: string;
+  revisado_en: string | null;
 }
 export const ROL_LABEL: Record<Rol, string> = {
-  ADMIN: "Administrador", DREA: "Funcionario DREA", UGEL: "Funcionario UGEL", ESPECIALISTA: "Especialista", DIRECTOR: "Director(a)",
+  ADMIN: "Administrador",
+  DREA: "Funcionario DREA",
+  UGEL: "Funcionario UGEL",
+  ESPECIALISTA: "Especialista",
+  DIRECTOR: "Director(a)",
 };
 export type EstadoAcceso = "PENDIENTE" | "APROBADA" | "RECHAZADA" | "ANULADA";
 export interface UsuarioAdmin {
-  id: number; email: string; nombres: string; rol: Rol; ugel_id: number | null; ugel: string | null;
-  institucion_id: number | null; institucion: string | null; codigo_modular: string | null;
-  activo: number; vinculado: number; creado_en: string; gestionable?: boolean;
+  id: number;
+  email: string;
+  nombres: string;
+  rol: Rol;
+  ugel_id: number | null;
+  ugel: string | null;
+  institucion_id: number | null;
+  institucion: string | null;
+  codigo_modular: string | null;
+  activo: number;
+  vinculado: number;
+  creado_en: string;
+  gestionable?: boolean;
 }
-export interface EventoHistorial { accion: string; detalle: { motivo?: string; rol?: string } | null; creado_en: string; usuario: string | null }
+export interface EventoHistorial {
+  accion: string;
+  detalle: { motivo?: string; rol?: string } | null;
+  creado_en: string;
+  usuario: string | null;
+}
 /** Roles que cada revisor puede asignar (mismo criterio que worker/lib/permisos.ts). */
 export function rolesAsignables(rol: Rol): Rol[] {
-  if (rol === "ADMIN") return ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA", "ADMIN"];
+  if (rol === "ADMIN")
+    return ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA", "ADMIN"];
   if (rol === "DREA") return ["DIRECTOR", "ESPECIALISTA", "UGEL", "DREA"];
   if (rol === "UGEL") return ["DIRECTOR", "ESPECIALISTA"];
   return [];

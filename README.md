@@ -4,15 +4,15 @@ Sistema de Gestión y Seguimiento de Servicios Educativos para la Dirección Reg
 
 ## Arquitectura
 
-| Capa | Servicio |
-|---|---|
-| Frontend (React + Vite) | Cloudflare Workers, como assets estáticos |
-| API (`/api/*`, Hono) | Cloudflare Workers |
-| Autenticación | Firebase Authentication (el Worker verifica el ID token con JWKS) |
-| Base de datos relacional | Cloudflare D1 |
-| Evidencias (actas, fotos, documentos) | Cloudflare R2 |
-| Caché y limitación de solicitudes | Cloudflare KV |
-| Asistente IA (chat) | Cloudflare Workers AI |
+| Capa                                  | Servicio                                                          |
+| ------------------------------------- | ----------------------------------------------------------------- |
+| Frontend (React + Vite)               | Cloudflare Workers, como assets estáticos                         |
+| API (`/api/*`, Hono)                  | Cloudflare Workers                                                |
+| Autenticación                         | Firebase Authentication (el Worker verifica el ID token con JWKS) |
+| Base de datos relacional              | Cloudflare D1                                                     |
+| Evidencias (actas, fotos, documentos) | Cloudflare R2                                                     |
+| Caché y limitación de solicitudes     | Cloudflare KV                                                     |
+| Asistente IA (chat)                   | Cloudflare Workers AI                                             |
 
 Un solo Worker sirve el frontend y la API, así que todo queda bajo un mismo dominio y escala automáticamente.
 

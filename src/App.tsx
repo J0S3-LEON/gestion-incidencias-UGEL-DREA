@@ -1,5 +1,10 @@
 import { useEffect, useState } from "react";
-import { onAuthStateChanged, sendEmailVerification, signOut, type User } from "firebase/auth";
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  signOut,
+  type User,
+} from "firebase/auth";
 import { auth } from "./lib/firebase";
 import { api } from "./lib/api";
 import { ROL_LABEL, type Me } from "./lib/tipos";
@@ -16,10 +21,15 @@ export function App() {
   useEffect(() => onAuthStateChanged(auth, setUser), []);
   useEffect(() => {
     setMe(null);
-    if (user) api("/me").then((r) => r.json()).then(setMe).catch(() => setMe(null));
+    if (user)
+      api("/me")
+        .then((r) => r.json())
+        .then(setMe)
+        .catch(() => setMe(null));
   }, [user]);
 
-  if (user === undefined || (user && !me)) return <p className="cargando">Cargando…</p>;
+  if (user === undefined || (user && !me))
+    return <p className="cargando">Cargando…</p>;
   if (!user) return <Login />;
 
   const u = me?.usuario;
@@ -30,22 +40,47 @@ export function App() {
         <strong>DREA · Servicios Educativos</strong>
         <span>
           {u ? `${u.nombres} · ${ROL_LABEL[u.rol]}` : user.email}
-          <button className="secundario" onClick={() => signOut(auth)}>Salir</button>
+          <button className="secundario" onClick={() => signOut(auth)}>
+            Salir
+          </button>
         </span>
       </header>
       <main>
-        {!u ? <SinAcceso user={user} /> : (
+        {!u ? (
+          <SinAcceso user={user} />
+        ) : (
           <>
             {(u.rol === "ADMIN" || u.rol === "DREA" || u.rol === "UGEL") && (
               <>
                 <nav className="tabs nav">
-                  <button className={vista === "solicitudes" ? "activo" : "secundario"} onClick={() => setVista("solicitudes")}>Solicitudes de acceso</button>
-                  <button className={vista === "usuarios" ? "activo" : "secundario"} onClick={() => setVista("usuarios")}>Usuarios</button>
+                  <button
+                    className={
+                      vista === "solicitudes" ? "activo" : "secundario"
+                    }
+                    onClick={() => setVista("solicitudes")}
+                  >
+                    Solicitudes de acceso
+                  </button>
+                  <button
+                    className={vista === "usuarios" ? "activo" : "secundario"}
+                    onClick={() => setVista("usuarios")}
+                  >
+                    Usuarios
+                  </button>
                 </nav>
-                {vista === "solicitudes" ? <SolicitudesAcceso yo={u} /> : <Usuarios yo={u} />}
+                {vista === "solicitudes" ? (
+                  <SolicitudesAcceso yo={u} />
+                ) : (
+                  <Usuarios yo={u} />
+                )}
               </>
             )}
-            <section className="tarjeta"><p className="ayuda">Próximamente: solicitudes e incidencias, seguimiento, actividades y reportes.</p></section>
+            <section className="tarjeta">
+              <p className="ayuda">
+                Próximamente: solicitudes e incidencias, seguimiento,
+                actividades y reportes.
+              </p>
+            </section>
           </>
         )}
       </main>
@@ -61,10 +96,28 @@ function SinAcceso({ user }: { user: User }) {
     return (
       <section className="tarjeta">
         <h2>Verifica tu correo</h2>
-        <p>Te enviamos un enlace a <strong>{user.email}</strong>. Ábrelo y luego vuelve a cargar esta página.</p>
+        <p>
+          Te enviamos un enlace a <strong>{user.email}</strong>. Ábrelo y luego
+          vuelve a cargar esta página.
+        </p>
         <div className="fila">
-          <button onClick={() => user.reload().then(() => user.getIdToken(true)).then(() => location.reload())}>Ya lo verifiqué</button>
-          <button className="secundario" disabled={enviado} onClick={() => sendEmailVerification(user).then(() => setEnviado(true))}>
+          <button
+            onClick={() =>
+              user
+                .reload()
+                .then(() => user.getIdToken(true))
+                .then(() => location.reload())
+            }
+          >
+            Ya lo verifiqué
+          </button>
+          <button
+            className="secundario"
+            disabled={enviado}
+            onClick={() =>
+              sendEmailVerification(user).then(() => setEnviado(true))
+            }
+          >
             {enviado ? "Correo reenviado" : "Reenviar correo"}
           </button>
         </div>
@@ -73,7 +126,10 @@ function SinAcceso({ user }: { user: User }) {
   return (
     <section className="tarjeta">
       <h2>Tu cuenta aún no tiene acceso</h2>
-      <p>No hay una solicitud aprobada para <strong>{user.email}</strong>. Cierra sesión y usa “Solicitar acceso”, o espera a que revisen tu solicitud.</p>
+      <p>
+        No hay una solicitud aprobada para <strong>{user.email}</strong>. Cierra
+        sesión y usa “Solicitar acceso”, o espera a que revisen tu solicitud.
+      </p>
     </section>
   );
 }

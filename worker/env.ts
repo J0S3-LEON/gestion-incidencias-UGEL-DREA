@@ -21,4 +21,7 @@ export interface Usuario {
   activo: number;
 }
 
-export type AppEnv = { Bindings: Env; Variables: { uid: string; email: string; usuario: Usuario | null } };
+export type AppEnv = {
+  Bindings: Env;
+  Variables: { uid: string; email: string; usuario: Usuario | null };
+};

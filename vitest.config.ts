@@ -8,7 +8,12 @@ export default defineConfig(async () => {
       cloudflareTest({
         wrangler: { configPath: "./wrangler.jsonc" },
         remoteBindings: false, // las pruebas no tocan Cloudflare real
-        miniflare: { bindings: { TEST_MIGRATIONS: migrations, FIREBASE_PROJECT_ID: "test" } },
+        miniflare: {
+          bindings: {
+            TEST_MIGRATIONS: migrations,
+            FIREBASE_PROJECT_ID: "test",
+          },
+        },
       }),
     ],
     test: {

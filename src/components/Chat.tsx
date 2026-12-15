@@ -18,7 +18,10 @@ export function Chat() {
     setTexto("");
     setCargando(true);
     try {
-      const res = await api("/chat", { method: "POST", body: JSON.stringify({ messages: nuevos }) });
+      const res = await api("/chat", {
+        method: "POST",
+        body: JSON.stringify({ messages: nuevos }),
+      });
       if (!res.ok || !res.body) throw new Error();
       const reader = res.body.getReader();
       const decoder = new TextDecoder();
@@ -36,17 +39,30 @@ export function Chat() {
           try {
             respuesta += JSON.parse(data).response ?? "";
             setMensajes([...nuevos, { role: "assistant", content: respuesta }]);
-          } catch { /* fragmento incompleto */ }
+          } catch {
+            /* fragmento incompleto */
+          }
         }
       }
     } catch {
-      setMensajes([...nuevos, { role: "assistant", content: "No pude responder ahora. Intenta de nuevo." }]);
+      setMensajes([
+        ...nuevos,
+        {
+          role: "assistant",
+          content: "No pude responder ahora. Intenta de nuevo.",
+        },
+      ]);
     } finally {
       setCargando(false);
     }
   };
 
-  if (!abierto) return <button className="chat-fab" onClick={() => setAbierto(true)}>Asistente</button>;
+  if (!abierto)
+    return (
+      <button className="chat-fab" onClick={() => setAbierto(true)}>
+        Asistente
+      </button>
+    );
 
   return (
     <aside className="chat">
@@ -55,11 +71,17 @@ export function Chat() {
       </header>
       <div className="chat-mensajes">
         {mensajes.map((m, i) => (
-          <p key={i} className={m.role}>{m.content || "…"}</p>
+          <p key={i} className={m.role}>
+            {m.content || "…"}
+          </p>
         ))}
       </div>
       <form onSubmit={enviar}>
-        <input value={texto} onChange={(e) => setTexto(e.target.value)} placeholder="Escribe tu consulta" />
+        <input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          placeholder="Escribe tu consulta"
+        />
         <button disabled={cargando}>Enviar</button>
       </form>
     </aside>

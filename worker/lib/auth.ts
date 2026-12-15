@@ -40,7 +40,11 @@ export const requireAuth = createMiddleware<AppEnv>(async (c, next) => {
 export const requireRol = (...roles: Rol[]) =>
   createMiddleware<AppEnv>(async (c, next) => {
     const u = c.get("usuario");
-    if (!u) throw new HTTPException(403, { message: "Usuario no registrado en el sistema" });
-    if (!roles.includes(u.rol)) throw new HTTPException(403, { message: "Sin permiso" });
+    if (!u)
+      throw new HTTPException(403, {
+        message: "Usuario no registrado en el sistema",
+      });
+    if (!roles.includes(u.rol))
+      throw new HTTPException(403, { message: "Sin permiso" });
     await next();
   });

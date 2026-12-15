@@ -8,12 +8,12 @@ Que una persona sin cuenta pueda pedir acceso al sistema sin que el registro sea
 
 ## 2. Actores y permisos
 
-| Actor | Puede |
-|---|---|
-| Visitante (sin sesión) | Enviar una solicitud de acceso. Ver la lista de UGEL. |
-| ADMIN, DREA | Ver, aprobar y rechazar solicitudes de toda la región. Asignar cualquier rol, salvo ADMIN: solo un ADMIN puede crear otro ADMIN (evita la escalada de privilegios). |
-| UGEL | Ver, aprobar y rechazar solicitudes de su UGEL. Solo asigna los roles DIRECTOR o ESPECIALISTA. |
-| Solicitante aprobado | Activar su cuenta (Google o contraseña) e ingresar. |
+| Actor                  | Puede                                                                                                                                                               |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Visitante (sin sesión) | Enviar una solicitud de acceso. Ver la lista de UGEL.                                                                                                               |
+| ADMIN, DREA            | Ver, aprobar y rechazar solicitudes de toda la región. Asignar cualquier rol, salvo ADMIN: solo un ADMIN puede crear otro ADMIN (evita la escalada de privilegios). |
+| UGEL                   | Ver, aprobar y rechazar solicitudes de su UGEL. Solo asigna los roles DIRECTOR o ESPECIALISTA.                                                                      |
+| Solicitante aprobado   | Activar su cuenta (Google o contraseña) e ingresar.                                                                                                                 |
 
 ## 3. Historias de usuario y criterios de aceptación
 
@@ -53,13 +53,13 @@ Tabla nueva `solicitud_acceso` en `migrations/0002_solicitud_acceso.sql`. Tiene 
 
 ## 5. API
 
-| Método | Ruta | Acceso | Descripción |
-|---|---|---|---|
-| GET | `/api/publico/ugel` | Público (caché KV de 1 h) | Lista de UGEL para el formulario |
-| POST | `/api/publico/solicitudes-acceso` | Público con límite de solicitudes | Crea la solicitud (HU-01.1) |
-| GET | `/api/admin/solicitudes-acceso?estado=&pagina=` | ADMIN, DREA, UGEL | Lista (HU-01.2) |
-| POST | `/api/admin/solicitudes-acceso/:id/aprobar` | ADMIN, DREA, UGEL | `{ rol, ugel_id, institucion_id? , nueva_institucion?: { nivel, distrito } }` |
-| POST | `/api/admin/solicitudes-acceso/:id/rechazar` | ADMIN, DREA, UGEL | `{ comentario }` |
+| Método | Ruta                                            | Acceso                            | Descripción                                                                   |
+| ------ | ----------------------------------------------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| GET    | `/api/publico/ugel`                             | Público (caché KV de 1 h)         | Lista de UGEL para el formulario                                              |
+| POST   | `/api/publico/solicitudes-acceso`               | Público con límite de solicitudes | Crea la solicitud (HU-01.1)                                                   |
+| GET    | `/api/admin/solicitudes-acceso?estado=&pagina=` | ADMIN, DREA, UGEL                 | Lista (HU-01.2)                                                               |
+| POST   | `/api/admin/solicitudes-acceso/:id/aprobar`     | ADMIN, DREA, UGEL                 | `{ rol, ugel_id, institucion_id? , nueva_institucion?: { nivel, distrito } }` |
+| POST   | `/api/admin/solicitudes-acceso/:id/rechazar`    | ADMIN, DREA, UGEL                 | `{ comentario }`                                                              |
 
 Los errores se devuelven como `{ error: string, campos?: Record<string,string> }`.
 
@@ -80,14 +80,17 @@ Los errores se devuelven como `{ error: string, campos?: Record<string,string> }
 ## Ampliación 1.1 · Anular, reactivar, revertir, historial y exportar (2026-12-15)
 
 **HU-01.6 Anular.** Como responsable, quiero anular una solicitud PENDIENTE que no corresponde (spam, duplicada o de prueba).
+
 - El motivo es obligatorio y la solicitud pasa a ANULADA.
 - Se anula en vez de borrar, para conservar la trazabilidad (requerimiento no funcional: "historial de cambios y operaciones"). Una anulación es reversible.
 
 **HU-01.7 Reactivar.** Como responsable, quiero volver a PENDIENTE una solicitud RECHAZADA o ANULADA por error (por ejemplo, un error de verificación).
+
 - El motivo es obligatorio.
 - Si el mismo correo ya tiene otra solicitud PENDIENTE o un usuario activo, responde 409.
 
 **HU-01.8 Revertir una aprobación.** Como responsable, quiero deshacer una aprobación equivocada.
+
 - La solicitud vuelve a PENDIENTE y el usuario creado se **desactiva**: no se borra, para conservar su historial.
 - Si después se vuelve a aprobar, se reactiva ese mismo usuario con el rol nuevo.
 - Nadie puede revertir la aprobación de su propia cuenta.
@@ -96,11 +99,11 @@ Los errores se devuelven como `{ error: string, campos?: Record<string,string> }
 
 **HU-01.10 Exportar.** La bandeja se puede exportar a Excel y PDF con el filtro de estado activo, hasta 5 000 filas. El alcance por rol es el mismo de la lista (un UGEL solo exporta lo suyo).
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| POST | `/api/admin/solicitudes-acceso/:id/anular` | `{ motivo }` · solo desde PENDIENTE |
-| POST | `/api/admin/solicitudes-acceso/:id/reabrir` | `{ motivo }` · desde RECHAZADA, ANULADA o APROBADA (en ese caso, revierte la aprobación) |
-| GET | `/api/admin/solicitudes-acceso/:id/historial` | Eventos de auditoría |
-| GET | `/api/admin/solicitudes-acceso/exportar?estado=` | Filas para exportar (`estado=TODOS` permitido) |
+| Método | Ruta                                             | Descripción                                                                              |
+| ------ | ------------------------------------------------ | ---------------------------------------------------------------------------------------- |
+| POST   | `/api/admin/solicitudes-acceso/:id/anular`       | `{ motivo }` · solo desde PENDIENTE                                                      |
+| POST   | `/api/admin/solicitudes-acceso/:id/reabrir`      | `{ motivo }` · desde RECHAZADA, ANULADA o APROBADA (en ese caso, revierte la aprobación) |
+| GET    | `/api/admin/solicitudes-acceso/:id/historial`    | Eventos de auditoría                                                                     |
+| GET    | `/api/admin/solicitudes-acceso/exportar?estado=` | Filas para exportar (`estado=TODOS` permitido)                                           |
 
 Modelo de datos: `migrations/0003_solicitud_acceso_anulada.sql` agrega el estado ANULADA. Como SQLite no permite cambiar un `CHECK`, la tabla se reconstruye.
