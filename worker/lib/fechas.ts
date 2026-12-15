@@ -79,3 +79,10 @@ export function sumarDiasHabiles(desde: string, n: number): string {
 export function hoyLima(ahora = new Date()): string {
   return iso(new Date(ahora.getTime() - 5 * 3_600_000));
 }
+
+/** Suma `n` días calendario a una fecha AAAA-MM-DD. */
+export function sumarDias(desde: string, n: number): string {
+  const d = new Date(`${desde}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return iso(d);
+}

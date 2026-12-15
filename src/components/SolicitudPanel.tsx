@@ -290,6 +290,15 @@ export function SolicitudPanel({
 
               <Separator />
               <Historial eventos={s.historial} />
+              {s.puede_comentar && (
+                <Comentar
+                  id={s.id}
+                  onHecho={() => {
+                    cargar();
+                    onCambio();
+                  }}
+                />
+              )}
             </>
           )}
         </div>
@@ -581,6 +590,56 @@ function Historial({ eventos }: { eventos: EventoSolicitud[] }) {
           </li>
         ))}
       </ol>
+    </div>
+  );
+}
+
+/** Comentario sin cambio de estado (spec 06, HU-06.3). */
+function Comentar({ id, onHecho }: { id: number; onHecho: () => void }) {
+  const [texto, setTexto] = useState("");
+  const [ocupado, setOcupado] = useState(false);
+  const enviar = async () => {
+    setOcupado(true);
+    const r = await api(`/solicitudes/${id}/comentarios`, {
+      method: "POST",
+      body: JSON.stringify({ comentario: texto }),
+    });
+    setOcupado(false);
+    if (r.ok) {
+      setTexto("");
+      avisar.exito("Comentario enviado", "Se avisó a la otra parte.");
+      onHecho();
+    } else avisar.error("No se pudo comentar", await errorDe(r));
+  };
+  return (
+    <div className="flex flex-col gap-2">
+      <Textarea
+        rows={2}
+        maxLength={2000}
+        value={texto}
+        onChange={(e) => setTexto(e.target.value)}
+        placeholder="Escribe un comentario para el solicitante o el responsable…"
+        onKeyDown={(e) => {
+          if (
+            e.key === "Enter" &&
+            (e.ctrlKey || e.metaKey) &&
+            texto.trim().length >= 2
+          )
+            enviar();
+        }}
+      />
+      <div className="flex items-center justify-between">
+        <span className="text-xs text-muted-foreground">
+          Ctrl + Enter para enviar
+        </span>
+        <Button
+          size="sm"
+          disabled={ocupado || texto.trim().length < 2}
+          onClick={enviar}
+        >
+          <SendIcon /> Comentar
+        </Button>
+      </div>
     </div>
   );
 }

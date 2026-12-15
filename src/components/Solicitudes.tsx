@@ -63,7 +63,9 @@ export const TONO_ESTADO: Record<EstadoSolicitud, Tono> = {
   ANULADA: "neutro",
 };
 
-type Vista = "mias" | "por_derivar" | "asignadas" | "todas" | "vencidas";
+export type VistaBandeja =
+  "mias" | "por_derivar" | "asignadas" | "todas" | "vencidas" | "por_vencer";
+type Vista = VistaBandeja;
 
 /** Vistas de la bandeja según el rol (spec 05, HU-05.2). La primera es la inicial. */
 function vistasDe(yo: Usuario): [Vista, string][] {
@@ -72,12 +74,14 @@ function vistasDe(yo: Usuario): [Vista, string][] {
       return [
         ["mias", "Mis solicitudes"],
         ["vencidas", "Vencidas"],
+        ["por_vencer", "Por vencer"],
       ];
     case "DIRECTOR":
       return [
         ["mias", "Mis solicitudes"],
         ["todas", "De mi institución"],
         ["vencidas", "Vencidas"],
+        ["por_vencer", "Por vencer"],
       ];
     case "ESPECIALISTA":
       return [
@@ -85,6 +89,7 @@ function vistasDe(yo: Usuario): [Vista, string][] {
         ["todas", "De mi UGEL"],
         ["mias", "Registradas por mí"],
         ["vencidas", "Vencidas"],
+        ["por_vencer", "Por vencer"],
       ];
     case "UGEL":
       return [
@@ -92,6 +97,7 @@ function vistasDe(yo: Usuario): [Vista, string][] {
         ["asignadas", "Asignadas a mí"],
         ["todas", "De mi UGEL"],
         ["vencidas", "Vencidas"],
+        ["por_vencer", "Por vencer"],
       ];
     default:
       return [
@@ -99,6 +105,7 @@ function vistasDe(yo: Usuario): [Vista, string][] {
         ["asignadas", "Asignadas a mí"],
         ["todas", "Todas"],
         ["vencidas", "Vencidas"],
+        ["por_vencer", "Por vencer"],
       ];
   }
 }
@@ -136,13 +143,17 @@ export function Solicitudes({
   yo,
   abrir,
   onAbierta,
+  vistaInicial,
 }: {
   yo: Usuario;
   abrir?: number | null;
   onAbierta?: () => void;
+  vistaInicial?: string | null;
 }) {
   const vistas = useMemo(() => vistasDe(yo), [yo]);
-  const [vista, setVista] = useState<Vista>(vistas[0][0]);
+  const [vista, setVista] = useState<Vista>(
+    vistas.find(([v]) => v === vistaInicial)?.[0] ?? vistas[0][0],
+  );
   const [q, setQ] = useState("");
   const [estado, setEstado] = useState("");
   const [tipo, setTipo] = useState("");

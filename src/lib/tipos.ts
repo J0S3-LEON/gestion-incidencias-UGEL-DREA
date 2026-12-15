@@ -224,4 +224,5 @@ export interface SolicitudDetalle extends SolicitudItem {
   hoy: string;
   historial: EventoSolicitud[];
   acciones: AccionSolicitud[];
+  puede_comentar: boolean;
 }

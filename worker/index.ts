@@ -10,6 +10,9 @@ import { adminUsuarios } from "./routes/admin-usuarios";
 import { adminEstructura } from "./routes/admin-estructura";
 import { adminServicios } from "./routes/admin-servicios";
 import { solicitudes } from "./routes/solicitudes";
+import { notificaciones } from "./routes/notificaciones";
+import { enviarRecordatorios } from "./lib/notificaciones";
+import { hoyLima } from "./lib/fechas";
 
 const app = new Hono<AppEnv>().basePath("/api");
 
@@ -49,6 +52,7 @@ privado.route("/admin/usuarios", adminUsuarios);
 privado.route("/admin/estructura", adminEstructura);
 privado.route("/admin/servicios", adminServicios);
 privado.route("/solicitudes", solicitudes);
+privado.route("/notificaciones", notificaciones);
 app.route("/", privado);
 
 app.onError((err, c) => {
@@ -58,4 +62,14 @@ app.onError((err, c) => {
   return c.json({ error: "Error interno" }, 500);
 });
 
-export default app satisfies ExportedHandler<AppEnv["Bindings"]>;
+export default {
+  fetch: app.fetch,
+  // Recordatorios de plazo, cada día hábil a las 8:00 de Lima (spec 06, HU-06.5).
+  async scheduled(_evento, env, ctx) {
+    ctx.waitUntil(
+      enviarRecordatorios(env.DB, hoyLima()).then((n) =>
+        console.log(`Recordatorios de plazo enviados: ${n}`),
+      ),
+    );
+  },
+} satisfies ExportedHandler<AppEnv["Bindings"]>;

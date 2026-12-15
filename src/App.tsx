@@ -33,7 +33,9 @@ import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
 import { Usuarios } from "./components/Usuarios";
 import { Estructura } from "./components/Estructura";
 import { Servicios } from "./components/Servicios";
-import { Solicitudes } from "./components/Solicitudes";
+import { Solicitudes, type VistaBandeja } from "./components/Solicitudes";
+import { Notificaciones } from "./components/Notificaciones";
+import { Seguimiento } from "./components/Seguimiento";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -130,10 +132,19 @@ const VISTAS: Record<
   },
 };
 
-const vistaInicial = (): Vista => {
-  const h = location.hash.slice(1) as Vista;
-  return h in VISTAS ? h : "inicio";
-};
+/**
+ * Lee el hash: `#vista`, `#solicitudes/ID` (abre una solicitud) o `#solicitudes?bandeja`
+ * (abre la bandeja en una pestaña). Los enlaces de las notificaciones usan `#solicitudes/ID`.
+ */
+function leerHash(hash = location.hash) {
+  const m = /^#?([a-z]+)(?:\/(\d+)|\?([a-z_]+))?/.exec(hash);
+  const v = (m?.[1] ?? "") as Vista;
+  return {
+    vista: v in VISTAS ? v : ("inicio" as Vista),
+    abrir: m?.[2] ? Number(m[2]) : null,
+    bandeja: m?.[3] ?? null,
+  };
+}
 
 const iniciales = (nombre: string) =>
   nombre
@@ -146,7 +157,11 @@ const iniciales = (nombre: string) =>
 export function App() {
   const [user, setUser] = useState<User | null | undefined>(undefined);
   const [me, setMe] = useState<Me | null>(null);
-  const [vista, setVista] = useState<Vista>(vistaInicial);
+  const [vista, setVista] = useState<Vista>(() => leerHash().vista);
+  const [abrir, setAbrir] = useState<number | null>(() => leerHash().abrir);
+  const [bandeja, setBandeja] = useState<string | null>(
+    () => leerHash().bandeja,
+  );
   const [pendientes, setPendientes] = useState(0);
   const [chatAbierto, setChatAbierto] = useState(false);
 
@@ -172,11 +187,26 @@ export function App() {
         .catch(() => {});
   }, [gestor, vista]);
 
-  const ir = (v: Vista) => {
-    setVista(v);
-    history.replaceState(null, "", v === "inicio" ? " " : `#${v}`);
+  const ir = (v: Vista, extra = "") => {
+    const h = leerHash(`#${v}${extra}`);
+    setVista(h.vista);
+    setAbrir(h.abrir);
+    setBandeja(h.bandeja);
+    history.replaceState(null, "", v === "inicio" ? " " : `#${v}${extra}`);
     window.scrollTo(0, 0);
   };
+
+  // Enlaces escritos a mano en la barra de direcciones.
+  useEffect(() => {
+    const alCambiar = () => {
+      const h = leerHash();
+      setVista(h.vista);
+      setAbrir(h.abrir);
+      setBandeja(h.bandeja);
+    };
+    window.addEventListener("hashchange", alCambiar);
+    return () => window.removeEventListener("hashchange", alCambiar);
+  }, []);
 
   if (user === undefined || (user && !me))
     return (
@@ -286,6 +316,14 @@ export function App() {
           <Separator orientation="vertical" className="mr-2 h-4!" />
           <V.icono className="size-4 text-muted-foreground" />
           <h1 className="text-sm font-medium">{V.titulo}</h1>
+          <div className="ml-auto">
+            <Notificaciones
+              onAbrir={(enlace) => {
+                const h = leerHash(enlace);
+                ir(h.vista, h.abrir ? `/${h.abrir}` : "");
+              }}
+            />
+          </div>
         </header>
         <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-6 p-4 md:p-6">
           {actual !== "inicio" && (
@@ -309,7 +347,15 @@ export function App() {
           {actual === "usuarios" && <Usuarios yo={u} />}
           {actual === "estructura" && <Estructura yo={u} />}
           {actual === "servicios" && <Servicios yo={u} />}
-          {actual === "solicitudes" && <Solicitudes yo={u} />}
+          {actual === "solicitudes" && (
+            <Solicitudes
+              key={bandeja ?? ""}
+              yo={u}
+              abrir={abrir}
+              onAbierta={() => setAbrir(null)}
+              vistaInicial={bandeja}
+            />
+          )}
         </div>
       </SidebarInset>
       <Chat abierto={chatAbierto} onCambiar={setChatAbierto} />
@@ -470,7 +516,7 @@ function Inicio({
   u: Usuario;
   gestor: boolean;
   pendientes: number;
-  ir: (v: Vista) => void;
+  ir: (v: Vista, extra?: string) => void;
   abrirChat: () => void;
 }) {
   const hora = new Date().getHours();
@@ -503,6 +549,16 @@ function Inicio({
           </div>
         </CardContent>
       </Card>
+
+      <section className="flex flex-col gap-3">
+        <h3 className="text-sm font-medium text-muted-foreground">
+          Seguimiento
+        </h3>
+        <Seguimiento
+          rolAtiende={["ADMIN", "DREA", "UGEL", "ESPECIALISTA"].includes(u.rol)}
+          irABandeja={(b: VistaBandeja) => ir("solicitudes", `?${b}`)}
+        />
+      </section>
 
       {gestor && (
         <section className="flex flex-col gap-3">

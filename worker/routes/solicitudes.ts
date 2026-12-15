@@ -3,7 +3,7 @@ import { HTTPException } from "hono/http-exception";
 import type { AppEnv, Usuario } from "../env";
 import { requireRol } from "../lib/auth";
 import { LIMITE_EXPORTACION } from "../lib/http";
-import { hoyLima, sumarDiasHabiles } from "../lib/fechas";
+import { hoyLima, sumarDias, sumarDiasHabiles } from "../lib/fechas";
 import {
   ACCIONES,
   ESTADOS,
@@ -21,7 +21,16 @@ import { PRIORIDADES, TIPOS_SERVICIO } from "../lib/validacion";
 import { notificacionesDe } from "../lib/notificaciones";
 
 const POR_PAGINA = 20;
-const VISTAS = ["todas", "mias", "por_derivar", "asignadas", "vencidas"];
+const VISTAS = [
+  "todas",
+  "mias",
+  "por_derivar",
+  "asignadas",
+  "vencidas",
+  "por_vencer",
+];
+/** Estados en los que la solicitud aún espera atención (cuenta para plazos). */
+const SIN_ATENDER = "s.estado NOT IN ('ATENDIDA','CERRADA','ANULADA')";
 
 const txt = (v: unknown) => (typeof v === "string" ? v.trim() : "");
 
@@ -66,10 +75,11 @@ function filtros(yo: Usuario, q: (k: string) => string | undefined) {
       conds.push("s.instancia = 'DREA'");
     else conds.push("1 = 0");
   } else if (vista === "vencidas") {
-    conds.push(
-      `s.fecha_limite < ? AND s.estado NOT IN ('ATENDIDA','CERRADA','ANULADA')`,
-    );
+    conds.push(`s.fecha_limite < ? AND ${SIN_ATENDER}`);
     params.push(hoyLima());
+  } else if (vista === "por_vencer") {
+    conds.push(`s.fecha_limite BETWEEN ? AND ? AND ${SIN_ATENDER}`);
+    params.push(hoyLima(), sumarDias(hoyLima(), 2));
   }
   const estado = q("estado") ?? "";
   if ((ESTADOS as readonly string[]).includes(estado)) {
@@ -241,11 +251,63 @@ export const solicitudes = new Hono<AppEnv>()
       ...(await notificacionesDe(
         db,
         "crear",
-        { id: fila!.id, codigo, ...nueva },
+        { id: fila!.id, codigo, asunto, ...nueva },
         yo,
       )),
     ]);
     return c.json({ id: fila!.id, codigo, fecha_limite: fechaLimite }, 201);
+  })
+
+  // HU-06.4: resumen de seguimiento para el inicio
+  .get("/resumen", async (c) => {
+    const yo = c.get("usuario")!;
+    const vis = filtroVisibilidad(yo);
+    const hoy = hoyLima();
+    const finales = `('${FINALES.join("','")}')`;
+    const gestorUgel = yo.rol === "UGEL";
+    const regional = yo.rol === "ADMIN" || yo.rol === "DREA";
+    const porDerivar = gestorUgel
+      ? "s.instancia = 'UGEL' AND s.ugel_id = ?"
+      : regional
+        ? "s.instancia = 'DREA' AND ? IS NOT NULL"
+        : "0 AND ? IS NOT NULL";
+    const mias =
+      yo.rol === "DIRECTOR"
+        ? "(s.solicitante_id = ? OR s.institucion_id = ?)"
+        : "(s.solicitante_id = ? AND ? IS NOT NULL)";
+    const [totales, porEstado] = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `SELECT
+           COALESCE(SUM(s.responsable_id = ? AND s.estado NOT IN ${finales}), 0) AS por_atender,
+           COALESCE(SUM(s.estado = 'REGISTRADA' AND ${porDerivar}), 0) AS por_derivar,
+           COALESCE(SUM(s.fecha_limite < ? AND ${SIN_ATENDER}), 0) AS vencidas,
+           COALESCE(SUM(s.fecha_limite BETWEEN ? AND ? AND ${SIN_ATENDER}), 0) AS por_vencer,
+           COALESCE(SUM(${mias} AND s.estado NOT IN ${finales}), 0) AS mis_abiertas
+         FROM solicitud s WHERE ${vis.sql}`,
+      ).bind(
+        yo.id,
+        yo.ugel_id ?? 0,
+        hoy,
+        hoy,
+        sumarDias(hoy, 2),
+        yo.id,
+        yo.institucion_id ?? 0,
+        ...vis.params,
+      ),
+      c.env.DB.prepare(
+        `SELECT s.estado, COUNT(*) AS n FROM solicitud s WHERE ${vis.sql} GROUP BY s.estado`,
+      ).bind(...vis.params),
+    ]);
+    return c.json({
+      ...(totales.results[0] as Record<string, number>),
+      gestor: gestorUgel || regional,
+      por_estado: Object.fromEntries(
+        (porEstado.results as { estado: string; n: number }[]).map((f) => [
+          f.estado,
+          f.n,
+        ]),
+      ),
+    });
   })
 
   // HU-05.3
@@ -267,6 +329,7 @@ export const solicitudes = new Hono<AppEnv>()
         detalle: h.detalle ? JSON.parse(h.detalle) : null,
       })),
       acciones: accionesPermitidas(yo, s),
+      puede_comentar: s.estado !== "ANULADA",
     });
   })
 
@@ -281,6 +344,48 @@ export const solicitudes = new Hono<AppEnv>()
       .bind(...roles, s.instancia, s.ugel_id)
       .all();
     return c.json(results);
+  })
+
+  // HU-06.3: comentario sin cambio de estado
+  .post("/:id/comentarios", async (c) => {
+    const yo = c.get("usuario")!;
+    const db = c.env.DB;
+    const s = await cargarVisible(c);
+    const b = (await c.req.json().catch(() => ({}))) as Record<string, unknown>;
+    const comentario = txt(b.comentario);
+    if (comentario.length < 2 || comentario.length > 2000)
+      throw new HTTPException(400, {
+        message: "El comentario debe tener entre 2 y 2 000 caracteres",
+      });
+    // El UPDATE comprueba que no esté anulada; el historial y los avisos dependen de él.
+    const [cambio] = await db.batch([
+      db
+        .prepare(
+          "UPDATE solicitud SET actualizado_en = datetime('now') WHERE id = ? AND estado != 'ANULADA'",
+        )
+        .bind(s.id),
+      historial(
+        db,
+        s.id,
+        yo.id,
+        "comentar",
+        s.estado,
+        s.estado,
+        comentario,
+        null,
+      ),
+      ...(await notificacionesDe(
+        db,
+        "comentar",
+        { ...s, asunto: s.asunto },
+        yo,
+      )),
+    ]);
+    if (!cambio.meta.changes)
+      throw new HTTPException(409, {
+        message: "No se puede comentar una solicitud anulada",
+      });
+    return c.json({ ok: true }, 201);
   })
 
   // HU-05.4 a HU-05.6: acciones del flujo
@@ -403,7 +508,7 @@ export const solicitudes = new Hono<AppEnv>()
       ...(await notificacionesDe(
         db,
         accion,
-        { ...despues, id: s.id, codigo: s.codigo },
+        { ...despues, id: s.id, codigo: s.codigo, asunto: s.asunto },
         yo,
       )),
     ]);

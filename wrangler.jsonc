@@ -50,5 +50,8 @@
   "routes": [{ "pattern": "drea.jleonlab.online", "custom_domain": true }],
   "workers_dev": true,
 
+  // Recordatorios de plazo: lunes a viernes 13:00 UTC = 8:00 en Lima (spec 06).
+  "triggers": { "crons": ["0 13 * * 1-5"] },
+
   "observability": { "enabled": true },
 }
