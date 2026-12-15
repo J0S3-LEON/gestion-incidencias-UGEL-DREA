@@ -58,7 +58,9 @@ export const asistente = new Hono<AppEnv>()
         catalogo,
       );
     } catch (e) {
-      console.warn("Sugerencia IA no disponible:", e);
+      console.warn(
+        `Sugerencia IA no disponible: ${(e as Error)?.message ?? e}`,
+      );
     }
     if (ia?.servicio)
       return c.json({
@@ -150,7 +152,7 @@ ${REGLA_DATOS}`,
         )
       ).trim();
     } catch (e) {
-      console.warn("Resumen IA no disponible:", e);
+      console.warn(`Resumen IA no disponible: ${(e as Error)?.message ?? e}`);
       throw new HTTPException(503, {
         message: "El asistente no está disponible en este momento",
       });

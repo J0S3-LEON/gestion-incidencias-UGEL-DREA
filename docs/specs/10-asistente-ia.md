@@ -10,7 +10,7 @@ Convertir el chat genérico en un asistente útil para el trabajo diario:
 - Ayuda a elegir el servicio correcto al registrar un pedido.
 - Resume solicitudes largas para quien las atiende.
 
-Todo corre en Workers AI (modelo `AI_MODEL`, por defecto `@cf/meta/llama-3.1-8b-instruct`), sin enviar datos a terceros.
+Todo corre en Workers AI (modelo `AI_MODEL`, por defecto `@cf/meta/llama-3.3-70b-instruct-fp8-fast`; el anterior, `llama-3.1-8b-instruct`, fue retirado por Cloudflare el 2026-05-30), sin enviar datos a terceros.
 
 ## 2. Actores y permisos
 
@@ -48,7 +48,17 @@ Todo corre en Workers AI (modelo `AI_MODEL`, por defecto `@cf/meta/llama-3.1-8b-
 
 **HU-10.5 Registro de uso.** Cada uso se registra en `asistente_uso` con el usuario, el tipo y la fecha, **sin el contenido**. Ese registro sirve para la cuota y para métricas.
 
+**HU-10.6 Historial del chat** (ampliación). La conversación se conserva entre sesiones y dispositivos.
+
+- Cada usuario ve **solo su propio** historial. Al abrir el chat se cargan sus últimos 50 mensajes.
+- El mensaje del usuario y la respuesta completa del asistente se guardan cuando la respuesta termina de llegar. Si la IA falla, no se guarda nada.
+- El modelo recibe como contexto los últimos 10 mensajes guardados más el nuevo, y no lo que envíe el navegador: así no se puede inventar una conversación previa.
+- _Nueva conversación_ borra el historial del usuario.
+- Retención: hasta 200 mensajes por usuario; los más antiguos se eliminan al guardar.
+
 ## 4. Modelo de datos
+
+La migración `0013_asistente_historial.sql` crea `asistente_mensaje(id, usuario_id, rol CHECK user/assistant, contenido, creado_en)` con índice `(usuario_id, id)`.
 
 La migración `0012_asistente.sql` crea la tabla `asistente_uso(id, usuario_id, tipo CHECK chat/sugerir/resumir, creado_en)`, con un índice por `(usuario_id, tipo, creado_en)`.
 
@@ -56,7 +66,9 @@ La migración `0012_asistente.sql` crea la tabla `asistente_uso(id, usuario_id, 
 
 | Método | Ruta                                     | Descripción                                                            |
 | ------ | ---------------------------------------- | ---------------------------------------------------------------------- |
-| POST   | `/api/chat`                              | `{ messages }` → SSE                                                   |
+| POST   | `/api/chat`                              | `{ mensaje }` → SSE; guarda pregunta y respuesta                       |
+| GET    | `/api/chat/historial`                    | Últimos 50 mensajes del usuario                                        |
+| DELETE | `/api/chat/historial`                    | Nueva conversación                                                     |
 | POST   | `/api/asistente/sugerir-servicio`        | `{ asunto?, descripcion }` → `{ servicio_id, nombre, motivo, fuente }` |
 | POST   | `/api/asistente/solicitudes/:id/resumen` | `{ resumen, en_cache }`                                                |
 
@@ -70,4 +82,3 @@ La migración `0012_asistente.sql` crea la tabla `asistente_uso(id, usuario_id, 
 
 - Que el asistente ejecute acciones, como registrar o derivar por el usuario.
 - Búsqueda semántica con Vectorize sobre documentos normativos.
-- Guardar las conversaciones.

@@ -1,5 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { BotIcon, MessageCircleIcon, SendHorizontalIcon } from "lucide-react";
+import {
+  BotIcon,
+  MessageCircleIcon,
+  RotateCcwIcon,
+  SendHorizontalIcon,
+} from "lucide-react";
 import { api } from "../lib/api";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -14,6 +19,17 @@ import {
 
 type Msg = { role: "user" | "assistant"; content: string };
 
+/** Texto de un evento SSE de Workers AI (formato propio u OpenAI, según el modelo). */
+function textoDeEvento(data: string): string {
+  const j = JSON.parse(data) as {
+    response?: unknown;
+    choices?: { delta?: { content?: unknown } }[];
+  };
+  if (typeof j.response === "string") return j.response;
+  const d = j.choices?.[0]?.delta?.content;
+  return typeof d === "string" ? d : "";
+}
+
 const SUGERENCIAS = [
   "¿Cómo van mis solicitudes?",
   "¿Cómo registro una incidencia?",
@@ -21,7 +37,10 @@ const SUGERENCIAS = [
   "¿Cómo activo mi cuenta?",
 ];
 
-/** Asistente IA en un panel lateral. Lee la respuesta en streaming (SSE de Workers AI). */
+/**
+ * Asistente IA en un panel lateral. Lee la respuesta en streaming (SSE de Workers AI).
+ * Spec 10, HU-10.6: la conversación se guarda en el servidor y se recupera al abrir el panel.
+ */
 export function Chat({
   abierto,
   onCambiar,
@@ -32,7 +51,32 @@ export function Chat({
   const [mensajes, setMensajes] = useState<Msg[]>([]);
   const [texto, setTexto] = useState("");
   const [cargando, setCargando] = useState(false);
+  const [historial, setHistorial] = useState<
+    "pendiente" | "cargando" | "listo"
+  >("pendiente");
   const fin = useRef<HTMLDivElement>(null);
+
+  // El historial se pide la primera vez que se abre el panel, no al cargar la página.
+  useEffect(() => {
+    if (!abierto || historial !== "pendiente") return;
+    setHistorial("cargando");
+    api("/chat/historial")
+      .then((r) => (r.ok ? r.json() : { mensajes: [] }))
+      .then((j: { mensajes?: Msg[] }) =>
+        // Si el usuario ya escribió mientras cargaba, lo guardado va antes.
+        setMensajes((actuales) => [...(j.mensajes ?? []), ...actuales]),
+      )
+      .catch(() => {})
+      .finally(() => setHistorial("listo"));
+  }, [abierto, historial]);
+
+  const nuevaConversacion = async () => {
+    if (cargando) return;
+    const res = await api("/chat/historial", { method: "DELETE" }).catch(
+      () => null,
+    );
+    if (res?.ok) setMensajes([]);
+  };
 
   useEffect(() => {
     fin.current?.scrollIntoView({ behavior: "smooth" });
@@ -47,7 +91,7 @@ export function Chat({
     try {
       const res = await api("/chat", {
         method: "POST",
-        body: JSON.stringify({ messages: nuevos }),
+        body: JSON.stringify({ mensaje: contenido }),
       });
       if (!res.ok || !res.body) {
         // 429 (cuota por hora) y otros errores traen un mensaje para mostrar.
@@ -68,7 +112,7 @@ export function Chat({
           const data = l.replace(/^data: /, "").trim();
           if (!data || data === "[DONE]") continue;
           try {
-            respuesta += JSON.parse(data).response ?? "";
+            respuesta += textoDeEvento(data);
             setMensajes([...nuevos, { role: "assistant", content: respuesta }]);
           } catch {
             /* fragmento incompleto */
@@ -108,16 +152,33 @@ export function Chat({
               <div className="flex size-9 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <BotIcon className="size-5" />
               </div>
-              <div>
+              <div className="flex-1">
                 <SheetTitle>Asistente DREA</SheetTitle>
                 <SheetDescription>
                   Respuestas generadas con IA. Verifica los datos importantes.
                 </SheetDescription>
               </div>
+              {mensajes.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="mr-8"
+                  disabled={cargando}
+                  onClick={nuevaConversacion}
+                  title="Borra el historial guardado"
+                >
+                  <RotateCcwIcon /> Nueva
+                </Button>
+              )}
             </div>
           </SheetHeader>
           <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-4">
-            {mensajes.length === 0 && (
+            {historial === "cargando" && mensajes.length === 0 && (
+              <p className="m-auto text-sm text-muted-foreground">
+                Cargando conversación…
+              </p>
+            )}
+            {historial === "listo" && mensajes.length === 0 && (
               <div className="m-auto flex max-w-xs flex-col items-center gap-3 text-center">
                 <p className="text-sm text-muted-foreground">
                   Hola, ¿en qué te ayudo? Conozco el catálogo de servicios y tus

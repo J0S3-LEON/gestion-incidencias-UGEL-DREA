@@ -43,7 +43,7 @@
 
   "vars": {
     "FIREBASE_PROJECT_ID": "drea-incidencias",
-    "AI_MODEL": "@cf/meta/llama-3.1-8b-instruct",
+    "AI_MODEL": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
   },
 
   // Dominio propio: Cloudflare crea el DNS y el certificado SSL al desplegar.
