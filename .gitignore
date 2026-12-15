@@ -1,0 +1,25 @@
+# Material de referencia del curso (no se sube)
+referencias/
+
+# Dependencias y builds
+node_modules/
+dist/
+.wrangler/
+.vite/
+
+# Secretos y variables locales
+.env
+.env.*
+!.env.example
+.dev.vars
+*.local
+.claude/settings.local.json
+serviceAccount*.json
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
+.cloudflare/

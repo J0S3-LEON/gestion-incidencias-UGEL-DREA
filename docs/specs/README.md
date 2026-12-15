@@ -1,0 +1,48 @@
+# Especificaciones (Spec-Driven Development)
+
+Cada módulo tiene una especificación antes de implementarse. El código sigue a la spec. Si algo cambia, primero se actualiza la spec.
+
+Plantilla por módulo (`NN-modulo.md`):
+
+1. **Objetivo**: qué problema resuelve
+2. **Actores y permisos**: qué roles pueden hacer qué
+3. **Historias de usuario y criterios de aceptación**
+4. **Modelo de datos**: tablas o columnas de `migrations/`
+5. **API**: endpoints, request y response, errores
+6. **Pantallas**
+7. **Fuera de alcance del MVP**
+
+Módulos previstos (según la propuesta):
+
+- [ ] 00-arquitectura-y-nfr
+- [ ] 01-auth-usuarios-roles
+- [ ] 02-estructura-institucional (DREA, UGEL, II.EE., áreas)
+- [ ] 03-servicios
+- [ ] 04-solicitudes-incidencias (+ derivación, historial)
+- [ ] 05-seguimiento-notificaciones
+- [ ] 06-actividades-supervision
+- [ ] 07-evidencias (R2)
+- [ ] 08-reportes-exportacion
+- [ ] 09-asistente-ia
+- [ ] 10-pruebas-de-carga
+
+## Criterios del docente y dónde se cubren
+
+| N° | Criterio | Evidencia en el proyecto |
+|---|---|---|
+| 1 | Problema y requerimientos | `docs/specs/00-*` (a partir de la propuesta) |
+| 2 | Análisis y diseño | Casos de uso, modelo de datos, specs por módulo |
+| 3 | Arquitectura alto y bajo nivel | `docs/arquitectura.md`: diagramas C4 (contexto, contenedores, componentes) |
+| 4 | Desarrollo basado en SDD | Esta carpeta: una spec antes de cada módulo |
+| 5 | Pruebas unitarias e integración | Vitest + `@cloudflare/vitest-pool-workers` (API contra D1 local) |
+| 6 | Pruebas E2E | Playwright sobre los flujos principales |
+| 7 | UI/UX | Diseño responsive; capturas en el informe |
+| 8 | Escalabilidad frontend/backend | Workers serverless en el edge, SPA en el CDN |
+| 9 | Escalabilidad de BD | D1 con índices, paginación, réplicas de lectura (Sessions API) |
+| 10 | Dominio, DNS y CDN | `jleonlab.online` en Cloudflare DNS, subdominio para el sistema |
+| 11 | Caché | KV + Cache API para catálogos y reportes; assets en el CDN |
+| 12 | CI/CD | `.github/workflows/ci.yml` |
+| 13 | Pruebas de carga k6 | `tests/load/*.js` + resultados en el informe |
+| 14 | Código y BD | Este repositorio + `migrations/` |
+| 15 | Informe final | `docs/informe/` |
+| 16 | Presentación | — |
