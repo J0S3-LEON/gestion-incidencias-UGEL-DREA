@@ -1,9 +1,16 @@
 -- Rol DOCENTE (ampliación de las specs 01 y 02). SQLite no permite alterar un CHECK:
--- se reconstruyen usuario y solicitud_acceso. defer_foreign_keys evita que fallen las
--- referencias a usuario mientras la tabla se reemplaza.
+-- se reconstruyen usuario y solicitud_acceso.
+--
+-- usuario es tabla padre (auditoria, solicitud, solicitud_acceso... la referencian). Al
+-- borrarla, SQLite cuenta como violaciones diferidas las filas hijas que quedan huérfanas,
+-- y solo las descuenta cuando se insertan filas en una tabla llamada usuario. Por eso los
+-- datos se respaldan, se crea la tabla nueva con el mismo nombre y se vuelven a insertar
+-- (renombrar una tabla ya llena no descuenta nada y D1 revierte la migración).
 PRAGMA defer_foreign_keys = true;
 
-CREATE TABLE usuario_nueva (
+CREATE TABLE usuario_respaldo AS SELECT * FROM usuario;
+DROP TABLE usuario;
+CREATE TABLE usuario (
   id             INTEGER PRIMARY KEY,
   firebase_uid   TEXT UNIQUE,
   email          TEXT NOT NULL UNIQUE,
@@ -15,9 +22,9 @@ CREATE TABLE usuario_nueva (
   activo         INTEGER NOT NULL DEFAULT 1,
   creado_en      TEXT NOT NULL DEFAULT (datetime('now'))
 );
-INSERT INTO usuario_nueva SELECT * FROM usuario;
-DROP TABLE usuario;
-ALTER TABLE usuario_nueva RENAME TO usuario;
+INSERT INTO usuario (id, firebase_uid, email, nombres, rol, ugel_id, institucion_id, area_id, activo, creado_en)
+  SELECT id, firebase_uid, email, nombres, rol, ugel_id, institucion_id, area_id, activo, creado_en FROM usuario_respaldo;
+DROP TABLE usuario_respaldo;
 CREATE INDEX idx_usuario_rol ON usuario(rol);
 CREATE INDEX idx_usuario_ugel ON usuario(ugel_id, rol);
 CREATE INDEX idx_usuario_institucion ON usuario(institucion_id, activo);
