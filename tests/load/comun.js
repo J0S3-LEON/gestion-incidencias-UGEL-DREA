@@ -33,7 +33,10 @@ export function resumen(nombre, data) {
   const m = data.metrics;
 
   const tiempos = Object.keys(m)
-    .filter((k) => k.startsWith("http_req_duration{"))
+    .filter(
+      (k) =>
+        k.startsWith("http_req_duration{") && !k.includes("expected_response"),
+    )
     .sort()
     .map((k) => {
       const v = m[k].values;

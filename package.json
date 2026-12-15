@@ -18,6 +18,7 @@
     "db:seed:servicios:remote": "wrangler d1 execute drea-db --remote --file=seed/servicios.sql",
     "test": "vitest run",
     "test:watch": "vitest",
+    "e2e": "playwright test",
     "carga:humo": "k6 run -e ESCENARIO=humo tests/load/publico.js",
     "carga:normal": "k6 run -e ESCENARIO=carga tests/load/publico.js",
     "carga:pico": "k6 run -e ESCENARIO=pico tests/load/publico.js"
@@ -47,6 +48,7 @@
     "@cloudflare/vite-plugin": "^1.72.2",
     "@cloudflare/vitest-plugin": "^1.11.3",
     "@cloudflare/workers-types": "^5.20261211.1",
+    "@playwright/test": "^1.66.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

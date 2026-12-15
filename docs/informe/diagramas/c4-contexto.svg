@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+<marker id="punta-inicio" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+
+<rect x="60" y="40" width="300" height="110" rx="28" fill="#ffffff" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="210.0" y="73.0" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Persona]</text>
+<text x="210.0" y="93.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Director o docente</text>
+<text x="210.0" y="115.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Registra solicitudes e incidencias</text>
+<text x="210.0" y="134.0" font-size="13.5" fill="#4b5563" text-anchor="middle">y sigue su atención</text>
+<rect x="550" y="40" width="300" height="110" rx="28" fill="#ffffff" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="700.0" y="82.5" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Persona]</text>
+<text x="700.0" y="102.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Especialista o personal UGEL</text>
+<text x="700.0" y="124.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Deriva, atiende y supervisa</text>
+<rect x="1040" y="40" width="300" height="110" rx="28" fill="#ffffff" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="1190.0" y="73.0" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Persona]</text>
+<text x="1190.0" y="93.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">DREA y administrador</text>
+<text x="1190.0" y="115.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Gestiona la estructura, usuarios,</text>
+<text x="1190.0" y="134.0" font-size="13.5" fill="#4b5563" text-anchor="middle">catálogo y reportes regionales</text>
+<rect x="450" y="290" width="500" height="170" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="700.0" y="343.5" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Sistema de software]</text>
+<text x="700.0" y="363.5" font-size="21" font-weight="700" fill="#1f2937" text-anchor="middle">Sistema de Gestión y Seguimiento</text>
+<text x="700.0" y="385.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Solicitudes, incidencias, actividades,</text>
+<text x="700.0" y="404.5" font-size="13.5" fill="#4b5563" text-anchor="middle">evidencias, notificaciones, reportes</text>
+<text x="700.0" y="423.5" font-size="13.5" fill="#4b5563" text-anchor="middle">y asistente con IA</text>
+<rect x="60" y="560" width="340" height="130" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="230.0" y="603.0" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="600">[Sistema externo]</text>
+<text x="230.0" y="623.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Firebase Authentication</text>
+<text x="230.0" y="645.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Identidad: correo y contraseña,</text>
+<text x="230.0" y="664.0" font-size="13.5" fill="#4b5563" text-anchor="middle">cuenta de Google, verificación</text>
+<rect x="530" y="560" width="340" height="130" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="700.0" y="603.0" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="600">[Servicio externo]</text>
+<text x="700.0" y="623.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Workers AI</text>
+<text x="700.0" y="645.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Modelo de lenguaje Llama 3.3</text>
+<text x="700.0" y="664.0" font-size="13.5" fill="#4b5563" text-anchor="middle">para el asistente</text>
+<rect x="1000" y="560" width="340" height="130" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="1170.0" y="603.0" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="600">[Sistema externo]</text>
+<text x="1170.0" y="623.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Correo electrónico</text>
+<text x="1170.0" y="645.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Enlaces de verificación y</text>
+<text x="1170.0" y="664.0" font-size="13.5" fill="#4b5563" text-anchor="middle">recuperación de contraseña</text>
+<path d="M 210 150 L 210 220 L 560 220 L 560 290" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="265.0" y="210.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Registra y consulta (HTTPS)</text>
+<path d="M 700 150 L 700 290" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="770.0" y="220.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Atiende y deriva</text>
+<path d="M 1190 150 L 1190 220 L 840 220 L 840 290" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="1125.0" y="210.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Administra y analiza</text>
+<path d="M 560 460 L 560 510 L 230 510 L 230 560" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="335.0" y="500.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Verifica tokens (JWT)</text>
+<path d="M 700 460 L 700 560" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="790.0" y="510.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Consultas con contexto</text>
+<path d="M 230 690 L 230 730 L 1170 730 L 1170 690" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="700.0" y="722.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Envía correos de la cuenta</text>
+</svg>

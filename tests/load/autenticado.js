@@ -29,7 +29,10 @@ export const options = {
 
 const pedir = (ruta, url, extra = {}) =>
   http.get(`${BASE_URL}${url}`, {
-    headers: { Authorization: `Bearer ${TOKEN}` },
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      "Accept-Encoding": "br, gzip, deflate",
+    },
     tags: { ruta, tipo: "api" },
     ...extra,
   });

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="420" viewBox="0 0 1500 420" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+<marker id="punta-inicio" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="270" y="60" width="680" height="300" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="286" y="86" font-size="15" font-weight="600" fill="#4b5563">Job 1 · verificar</text>
+<rect x="990" y="60" width="470" height="300" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="1006" y="86" font-size="15" font-weight="600" fill="#4b5563">Job 2 · desplegar (entorno produccion, secretos)</text>
+<rect x="40" y="150" width="200" height="120" rx="28" fill="#ffffff" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="140.0" y="206.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">git push</text>
+<text x="140.0" y="228.5" font-size="13.5" fill="#4b5563" text-anchor="middle">rama main</text>
+<rect x="280" y="150" width="200" height="120" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="380.0" y="206.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Typecheck</text>
+<text x="380.0" y="228.5" font-size="13.5" fill="#4b5563" text-anchor="middle">tsc -b</text>
+<path d="M 240 210 L 280 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<rect x="520" y="150" width="200" height="120" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="620.0" y="197.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Pruebas</text>
+<text x="620.0" y="219.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Vitest: 107 pruebas</text>
+<text x="620.0" y="238.0" font-size="13.5" fill="#4b5563" text-anchor="middle">API contra D1 local</text>
+<path d="M 480 210 L 520 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<rect x="760" y="150" width="200" height="120" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="860.0" y="206.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Build</text>
+<text x="860.0" y="228.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Vite: SPA + Worker</text>
+<path d="M 720 210 L 760 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<rect x="1000" y="150" width="200" height="120" rx="14" fill="#e9f6ef" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="none"/>
+<text x="1100.0" y="197.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Migraciones</text>
+<text x="1100.0" y="219.0" font-size="13.5" fill="#4b5563" text-anchor="middle">wrangler d1</text>
+<text x="1100.0" y="238.0" font-size="13.5" fill="#4b5563" text-anchor="middle">migrations apply</text>
+<path d="M 960 210 L 1000 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<rect x="1240" y="150" width="200" height="120" rx="14" fill="#fdf0e6" stroke="#b4541a" stroke-width="2" stroke-dasharray="none"/>
+<text x="1340.0" y="197.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Despliegue</text>
+<text x="1340.0" y="219.0" font-size="13.5" fill="#4b5563" text-anchor="middle">wrangler deploy</text>
+<text x="1340.0" y="238.0" font-size="13.5" fill="#4b5563" text-anchor="middle">(drea.jleonlab.online)</text>
+<path d="M 1200 210 L 1240 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="40" y="400" font-size="14" fill="#4b5563" text-anchor="start" font-weight="400">Si el job 1 falla, el job 2 no se ejecuta: ningún cambio llega a producción sin pasar typecheck, pruebas y build.</text>
+</svg>

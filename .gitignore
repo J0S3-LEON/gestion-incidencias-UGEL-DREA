@@ -26,3 +26,7 @@ Thumbs.db
 
 # Resultados completos de k6 (el resumen .md sí se versiona)
 tests/load/resultados/*.json
+
+# Resultados de Playwright
+tests/e2e/reporte/
+test-results/

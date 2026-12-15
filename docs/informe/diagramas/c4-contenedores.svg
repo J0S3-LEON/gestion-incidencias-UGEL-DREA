@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="980" viewBox="0 0 1500 980" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<marker id="punta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+<marker id="punta-inicio" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#475569"/></marker>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="430" y="160" width="1030" height="660" rx="14" fill="none" stroke="#cbd5e1" stroke-width="1.5" stroke-dasharray="8 6"/>
+<text x="446" y="186" font-size="15" font-weight="600" fill="#4b5563">Cloudflare (red perimetral, plan gratuito)</text>
+<rect x="40" y="40" width="300" height="100" rx="28" fill="#ffffff" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="190.0" y="68.0" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Persona]</text>
+<text x="190.0" y="88.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Usuario</text>
+<text x="190.0" y="110.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Navegador en computadora,</text>
+<text x="190.0" y="129.0" font-size="13.5" fill="#4b5563" text-anchor="middle">tableta o celular</text>
+<rect x="470" y="210" width="420" height="120" rx="14" fill="#fdf0e6" stroke="#b4541a" stroke-width="2" stroke-dasharray="none"/>
+<text x="680.0" y="248.0" font-size="12" fill="#b4541a" text-anchor="middle" font-weight="600">[Red perimetral]</text>
+<text x="680.0" y="268.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">DNS y CDN</text>
+<text x="680.0" y="290.0" font-size="13.5" fill="#4b5563" text-anchor="middle">drea.jleonlab.online, TLS,</text>
+<text x="680.0" y="309.0" font-size="13.5" fill="#4b5563" text-anchor="middle">caché de recursos estáticos</text>
+<rect x="990" y="210" width="430" height="120" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="1205.0" y="248.0" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Contenedor: página web]</text>
+<text x="1205.0" y="268.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">SPA React</text>
+<text x="1205.0" y="290.0" font-size="13.5" fill="#4b5563" text-anchor="middle">React 19, Vite, Tailwind, shadcn/ui</text>
+<text x="1205.0" y="309.0" font-size="13.5" fill="#4b5563" text-anchor="middle">(assets estáticos)</text>
+<rect x="470" y="400" width="420" height="150" rx="14" fill="#e8f0fb" stroke="#1d4f91" stroke-width="2" stroke-dasharray="none"/>
+<text x="680.0" y="443.5" font-size="12" fill="#1d4f91" text-anchor="middle" font-weight="600">[Contenedor: API serverless]</text>
+<text x="680.0" y="463.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">API (Cloudflare Worker)</text>
+<text x="680.0" y="485.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Hono, TypeScript; autenticación,</text>
+<text x="680.0" y="504.5" font-size="13.5" fill="#4b5563" text-anchor="middle">roles, flujo de estados, reportes,</text>
+<text x="680.0" y="523.5" font-size="13.5" fill="#4b5563" text-anchor="middle">asistente; cron de recordatorios</text>
+<rect x="470" y="620" width="200" height="150" rx="14" fill="#e9f6ef" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="none"/>
+<text x="570.0" y="663.5" font-size="12" fill="#1f7a4d" text-anchor="middle" font-weight="600">[Base de datos]</text>
+<text x="570.0" y="683.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">D1</text>
+<text x="570.0" y="705.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Base relacional</text>
+<text x="570.0" y="724.5" font-size="13.5" fill="#4b5563" text-anchor="middle">SQLite, 13</text>
+<text x="570.0" y="743.5" font-size="13.5" fill="#4b5563" text-anchor="middle">migraciones</text>
+<rect x="690" y="620" width="200" height="150" rx="14" fill="#e9f6ef" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="none"/>
+<text x="790.0" y="663.5" font-size="12" fill="#1f7a4d" text-anchor="middle" font-weight="600">[Almacén clave-valor]</text>
+<text x="790.0" y="683.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">KV</text>
+<text x="790.0" y="705.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Caché de catálogo,</text>
+<text x="790.0" y="724.5" font-size="13.5" fill="#4b5563" text-anchor="middle">reportes y</text>
+<text x="790.0" y="743.5" font-size="13.5" fill="#4b5563" text-anchor="middle">resúmenes</text>
+<rect x="990" y="620" width="200" height="150" rx="14" fill="#e9f6ef" stroke="#1f7a4d" stroke-width="2" stroke-dasharray="none"/>
+<text x="1090.0" y="663.5" font-size="12" fill="#1f7a4d" text-anchor="middle" font-weight="600">[Objetos]</text>
+<text x="1090.0" y="683.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">R2</text>
+<text x="1090.0" y="705.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Evidencias:</text>
+<text x="1090.0" y="724.5" font-size="13.5" fill="#4b5563" text-anchor="middle">PDF, imágenes,</text>
+<text x="1090.0" y="743.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Word y Excel</text>
+<rect x="1220" y="620" width="200" height="150" rx="14" fill="#fdf0e6" stroke="#b4541a" stroke-width="2" stroke-dasharray="none"/>
+<text x="1320.0" y="663.5" font-size="12" fill="#b4541a" text-anchor="middle" font-weight="600">[Inferencia]</text>
+<text x="1320.0" y="683.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Workers AI</text>
+<text x="1320.0" y="705.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Llama 3.3 70B</text>
+<text x="1320.0" y="724.5" font-size="13.5" fill="#4b5563" text-anchor="middle">(cuota por</text>
+<text x="1320.0" y="743.5" font-size="13.5" fill="#4b5563" text-anchor="middle">usuario y hora)</text>
+<rect x="990" y="400" width="430" height="150" rx="14" fill="#fdf0e6" stroke="#b4541a" stroke-width="2" stroke-dasharray="none"/>
+<text x="1205.0" y="443.5" font-size="12" fill="#b4541a" text-anchor="middle" font-weight="600">[Servicios de la plataforma]</text>
+<text x="1205.0" y="463.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Rate limiting y Cron</text>
+<text x="1205.0" y="485.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Límite por IP en rutas públicas;</text>
+<text x="1205.0" y="504.5" font-size="13.5" fill="#4b5563" text-anchor="middle">recordatorios de plazo</text>
+<text x="1205.0" y="523.5" font-size="13.5" fill="#4b5563" text-anchor="middle">de lunes a viernes</text>
+<rect x="40" y="400" width="300" height="150" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="190.0" y="453.0" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="600">[Sistema externo]</text>
+<text x="190.0" y="473.0" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Firebase Authentication</text>
+<text x="190.0" y="495.0" font-size="13.5" fill="#4b5563" text-anchor="middle">Emite y firma los</text>
+<text x="190.0" y="514.0" font-size="13.5" fill="#4b5563" text-anchor="middle">ID tokens (JWT)</text>
+<rect x="40" y="850" width="520" height="100" rx="14" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="300.0" y="887.5" font-size="12" fill="#9ca3af" text-anchor="middle" font-weight="600">[CI/CD]</text>
+<text x="300.0" y="907.5" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">GitHub Actions</text>
+<text x="300.0" y="929.5" font-size="13.5" fill="#4b5563" text-anchor="middle">Typecheck, pruebas, build, migraciones D1 y despliegue</text>
+<path d="M 340 90 L 800 90 L 800 210" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="570.0" y="82.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">HTTPS</text>
+<path d="M 890 270 L 990 270" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="940.0" y="260.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">assets</text>
+<path d="M 680 330 L 680 400" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="720.0" y="365.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">/api/*</text>
+<path d="M 190 140 L 190 400" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="250.0" y="270.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Inicia sesión</text>
+<path d="M 470 475 L 340 475" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<text x="405.0" y="461.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">Valida firma</text>
+<text x="405.0" y="477.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">(JWKS)</text>
+<path d="M 570 550 L 570 620" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<path d="M 790 550 L 790 620" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<path d="M 890 520 L 940 520 L 940 590 L 1090 590 L 1090 620" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<path d="M 890 540 L 930 540 L 930 600 L 1320 600 L 1320 620" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<path d="M 990 475 L 890 475" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)"/>
+<path d="M 560 900 L 680 900 L 680 820" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#punta)" stroke-dasharray="6 4"/>
+<text x="680.0" y="890.0" font-size="13" fill="#4b5563" text-anchor="middle" paint-order="stroke" stroke="#ffffff" stroke-width="5">wrangler deploy</text>
+</svg>

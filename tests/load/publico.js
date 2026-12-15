@@ -52,8 +52,15 @@ export const options = {
   },
 };
 
+// Igual que un navegador: pide la respuesta comprimida (k6 no lo hace por defecto).
+const CABECERAS = { "Accept-Encoding": "br, gzip, deflate" };
+
 const pedir = (ruta, tipo, url, extra = {}) =>
-  http.get(`${BASE_URL}${url}`, { tags: { ruta, tipo }, ...extra });
+  http.get(`${BASE_URL}${url}`, {
+    headers: CABECERAS,
+    tags: { ruta, tipo },
+    ...extra,
+  });
 
 // El nombre del JavaScript principal lleva un hash: se toma del index una vez por VU.
 let js = null;
