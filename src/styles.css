@@ -136,3 +136,15 @@
     @apply bg-muted/40 antialiased;
   }
 }
+
+/* Avisos (Sileo) en la paleta DREA. Sileo inyecta su CSS después de este archivo:
+   :root:root gana por especificidad. Tonos claros para leerse sobre el azul institucional. */
+:root:root {
+  --sileo-state-success: oklch(0.8 0.17 150);
+  --sileo-state-error: oklch(0.72 0.19 25);
+  --sileo-state-warning: oklch(0.8 0.13 85); /* dorado = --sidebar-primary */
+  --sileo-state-info: oklch(0.78 0.11 245);
+  --sileo-state-action: oklch(0.8 0.13 85);
+  --sileo-state-loading: oklch(0.85 0.02 256);
+  --sileo-width: 360px;
+}

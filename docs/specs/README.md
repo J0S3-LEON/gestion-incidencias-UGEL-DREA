@@ -18,7 +18,7 @@ Módulos previstos (según la propuesta):
 - [x] 01-solicitud-acceso + ampliación 1.1 (anular, reactivar, revertir, historial, exportar)
 - [x] 02-gestion-usuarios (`02-gestion-usuarios.md`)
 - [x] 03-estructura-institucional (`03-estructura-institucional.md`: UGEL, II.EE., áreas, importación CSV)
-- [ ] 04-servicios
+- [x] 04-servicios (`04-servicios.md`: catálogo con tipo, instancia, plazo en días hábiles, área y prioridad; contexto del asistente)
 - [ ] 05-solicitudes-incidencias (+ derivación, historial)
 - [ ] 06-seguimiento-notificaciones
 - [ ] 07-actividades-supervision

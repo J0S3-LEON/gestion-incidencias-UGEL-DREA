@@ -119,3 +119,37 @@ export interface Area {
   nombre: string;
   activo: number;
 }
+export type TipoServicio = "SOLICITUD" | "CONSULTA" | "QUEJA" | "INCIDENCIA";
+export type Prioridad = "BAJA" | "MEDIA" | "ALTA" | "CRITICA";
+export const TIPOS_SERVICIO: TipoServicio[] = [
+  "SOLICITUD",
+  "CONSULTA",
+  "QUEJA",
+  "INCIDENCIA",
+];
+export const PRIORIDADES: Prioridad[] = ["BAJA", "MEDIA", "ALTA", "CRITICA"];
+export const TIPO_LABEL: Record<TipoServicio, string> = {
+  SOLICITUD: "Solicitud",
+  CONSULTA: "Consulta",
+  QUEJA: "Queja",
+  INCIDENCIA: "Incidencia",
+};
+export const PRIORIDAD_LABEL: Record<Prioridad, string> = {
+  BAJA: "Baja",
+  MEDIA: "Media",
+  ALTA: "Alta",
+  CRITICA: "Crítica",
+};
+export interface Servicio {
+  id: number;
+  nombre: string;
+  descripcion: string | null;
+  requisitos: string[];
+  plazo_dias: number;
+  tipo: TipoServicio;
+  instancia: "UGEL" | "DREA";
+  prioridad: Prioridad;
+  area_id: number | null;
+  area: string | null;
+  activo?: number;
+}

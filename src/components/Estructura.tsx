@@ -9,7 +9,7 @@ import {
   PlusIcon,
   SearchIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { avisar } from "../lib/avisos";
 import { api } from "../lib/api";
 import { leerCSV } from "../lib/csv";
 import type { Columna } from "../lib/exportar";
@@ -250,7 +250,10 @@ function Instituciones({ yo, ugels }: { yo: Usuario; ugels: Ugel[] }) {
             {datos.map((i) => (
               <TableRow key={i.id} className={i.activo ? "" : "opacity-60"}>
                 <TableCell>
-                  <DosLineas principal={i.nombre} secundario={i.codigo_modular} />
+                  <DosLineas
+                    principal={i.nombre}
+                    secundario={i.codigo_modular}
+                  />
                 </TableCell>
                 <TableCell>
                   <Badge variant="outline">{i.nivel}</Badge>
@@ -338,7 +341,10 @@ function EditarIE({
       },
     );
     if (r.ok) {
-      toast.success(ie ? "Institución actualizada" : "Institución registrada");
+      avisar.exito(
+        ie ? "Institución actualizada" : "Institución registrada",
+        f.nombre,
+      );
       onCerrar(true);
     } else setError(await errorDe(r, "No se pudo guardar"));
   };
@@ -414,8 +420,9 @@ function EstadoIE({
       body: JSON.stringify({ motivo }),
     });
     if (r.ok) {
-      toast.success(
+      avisar.exito(
         ie.activo ? "Institución desactivada" : "Institución reactivada",
+        ie.nombre,
       );
       onCerrar(true);
     } else setError(await errorDe(r));
@@ -502,7 +509,10 @@ function ImportarCSV({
     for (let i = 0; i < filas.length; i += LOTE) {
       const r = await api(`${BASE}/instituciones/importar`, {
         method: "POST",
-        body: JSON.stringify({ filas: filas.slice(i, i + LOTE), inicio: i + 2 }),
+        body: JSON.stringify({
+          filas: filas.slice(i, i + LOTE),
+          inicio: i + 2,
+        }),
       });
       if (!r.ok) {
         setError(await errorDe(r));
@@ -517,8 +527,12 @@ function ImportarCSV({
     setResultado(total);
     setProgreso(null);
     if (total.creadas + total.actualizadas > 0)
-      toast.success(
-        `${total.creadas} creadas y ${total.actualizadas} actualizadas`,
+      avisar.exito(
+        "Importación terminada",
+        `${total.creadas} creadas y ${total.actualizadas} actualizadas` +
+          (total.errores.length
+            ? `, ${total.errores.length} filas con error.`
+            : "."),
       );
   };
 
@@ -659,7 +673,11 @@ function Ugels({ onCambio }: { onCambio: () => void }) {
                   {g.usuarios}
                 </TableCell>
                 <TableCell className="text-right">
-                  <Button variant="ghost" size="sm" onClick={() => setEditar(g)}>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setEditar(g)}
+                  >
                     <PencilIcon /> Editar
                   </Button>
                 </TableCell>
@@ -703,7 +721,7 @@ function EditarUgel({
       body: JSON.stringify(f),
     });
     if (r.ok) {
-      toast.success(g ? "UGEL actualizada" : "UGEL registrada");
+      avisar.exito(g ? "UGEL actualizada" : "UGEL registrada", f.nombre);
       onCerrar(true);
     } else setError(await errorDe(r, "No se pudo guardar"));
   };
@@ -782,7 +800,7 @@ function Areas() {
       setError(await errorDe(r));
       return false;
     }
-    toast.success(exito);
+    avisar.exito(exito);
     await cargar();
     return true;
   };

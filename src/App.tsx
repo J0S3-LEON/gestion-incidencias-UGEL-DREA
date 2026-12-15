@@ -12,6 +12,7 @@ import {
   ChevronsUpDownIcon,
   FileTextIcon,
   HomeIcon,
+  ListChecksIcon,
   LandmarkIcon,
   LogInIcon,
   LogOutIcon,
@@ -31,6 +32,7 @@ import { Chat } from "./components/Chat";
 import { SolicitudesAcceso } from "./components/SolicitudesAcceso";
 import { Usuarios } from "./components/Usuarios";
 import { Estructura } from "./components/Estructura";
+import { Servicios } from "./components/Servicios";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -70,7 +72,7 @@ import {
 } from "@/components/ui/sidebar";
 import { Spinner } from "@/components/ui/spinner";
 
-type Vista = "inicio" | "acceso" | "usuarios" | "estructura";
+type Vista = "inicio" | "servicios" | "acceso" | "usuarios" | "estructura";
 const GESTORES: Rol[] = ["ADMIN", "DREA", "UGEL"];
 
 const VISTAS: Record<
@@ -88,6 +90,12 @@ const VISTAS: Record<
     menu: "Inicio",
     sub: "Resumen de tu cuenta y de los módulos del sistema",
     icono: HomeIcon,
+  },
+  servicios: {
+    titulo: "Catálogo de servicios",
+    menu: "Servicios",
+    sub: "Trámites que ofrece la DREA, con sus requisitos y plazos",
+    icono: ListChecksIcon,
   },
   acceso: {
     titulo: "Solicitudes de acceso",
@@ -207,6 +215,13 @@ export function App() {
                   icono={HomeIcon}
                   texto="Inicio"
                 />
+                <ItemMenu
+                  v="servicios"
+                  actual={actual}
+                  ir={ir}
+                  icono={ListChecksIcon}
+                  texto="Servicios"
+                />
                 <SidebarMenuItem>
                   <SidebarMenuButton
                     tooltip="Asistente virtual"
@@ -225,7 +240,7 @@ export function App() {
               <SidebarGroupContent>
                 <SidebarMenu>
                   {disponibles
-                    .filter((v) => v !== "inicio")
+                    .filter((v) => v !== "inicio" && v !== "servicios")
                     .map((v) => (
                       <ItemMenu
                         key={v}
@@ -276,6 +291,7 @@ export function App() {
           {actual === "acceso" && <SolicitudesAcceso yo={u} />}
           {actual === "usuarios" && <Usuarios yo={u} />}
           {actual === "estructura" && <Estructura yo={u} />}
+          {actual === "servicios" && <Servicios yo={u} />}
         </div>
       </SidebarInset>
       <Chat abierto={chatAbierto} onCambiar={setChatAbierto} />
@@ -514,7 +530,13 @@ function Inicio({
 
       <section className="flex flex-col gap-3">
         <h3 className="text-sm font-medium text-muted-foreground">Servicios</h3>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <TarjetaModulo
+            icono={ListChecksIcon}
+            titulo="Catálogo de servicios"
+            texto="Requisitos, plazos y área responsable de cada trámite."
+            onClick={() => ir("servicios")}
+          />
           <TarjetaModulo
             icono={MessageCircleIcon}
             titulo="Asistente virtual"

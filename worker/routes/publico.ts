@@ -2,6 +2,7 @@ import { Hono } from "hono";
 import type { AppEnv } from "../env";
 import { validarSolicitudAcceso } from "../lib/validacion";
 import { auditar } from "../lib/auditoria";
+import { catalogoServicios } from "../lib/servicios";
 
 export const CACHE_UGEL = "publico:ugel:v1";
 
@@ -20,6 +21,12 @@ export const publico = new Hono<AppEnv>()
     }
     c.header("Cache-Control", "public, max-age=300");
     return c.json(datos);
+  })
+
+  // Spec 04, HU-04.1: catálogo público de servicios (KV 1 h, navegador/CDN 5 min).
+  .get("/servicios", async (c) => {
+    c.header("Cache-Control", "public, max-age=300");
+    return c.json(await catalogoServicios(c.env));
   })
 
   // Spec 01, HU-01.1

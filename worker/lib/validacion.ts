@@ -161,3 +161,76 @@ export function validarArea(body: unknown): Resultado<{ nombre: string }> {
     };
   return { ok: true, data: { nombre } };
 }
+
+// ---- Spec 04: catálogo de servicios ----
+
+export const TIPOS_SERVICIO = [
+  "SOLICITUD",
+  "CONSULTA",
+  "QUEJA",
+  "INCIDENCIA",
+] as const;
+export const INSTANCIAS = ["UGEL", "DREA"] as const;
+export const PRIORIDADES = ["BAJA", "MEDIA", "ALTA", "CRITICA"] as const;
+
+export interface ServicioInput {
+  nombre: string;
+  descripcion: string | null;
+  requisitos: string[];
+  plazo_dias: number;
+  tipo: (typeof TIPOS_SERVICIO)[number];
+  instancia: (typeof INSTANCIAS)[number];
+  prioridad: (typeof PRIORIDADES)[number];
+  area_id: number;
+}
+
+const enLista = <T extends string>(lista: readonly T[], v: string) =>
+  (lista as readonly string[]).includes(v) ? (v as T) : null;
+
+/** Valida un servicio (spec 04, HU-04.2). Los requisitos llegan como lista o como texto, uno por línea. */
+export function validarServicio(body: unknown): Resultado<ServicioInput> {
+  const b = (body ?? {}) as Record<string, unknown>;
+  const campos: Record<string, string> = {};
+  const nombre = txt(b.nombre).replace(/\s+/g, " ");
+  const descripcion = txt(b.descripcion);
+  const crudos = Array.isArray(b.requisitos)
+    ? b.requisitos
+    : txt(b.requisitos).split(/\r?\n/);
+  const requisitos = crudos
+    .map((r) => txt(r).replace(/\s+/g, " "))
+    .filter(Boolean);
+  const plazo_dias = Number(b.plazo_dias);
+  const tipo = enLista(TIPOS_SERVICIO, txt(b.tipo).toUpperCase());
+  const instancia = enLista(INSTANCIAS, txt(b.instancia).toUpperCase());
+  const prioridad = enLista(PRIORIDADES, txt(b.prioridad).toUpperCase());
+  const area_id = Number(b.area_id);
+
+  if (nombre.length < 5 || nombre.length > 120)
+    campos.nombre = "El nombre debe tener entre 5 y 120 caracteres";
+  if (descripcion.length > 1000) campos.descripcion = "Máximo 1 000 caracteres";
+  if (requisitos.length > 20) campos.requisitos = "Máximo 20 requisitos";
+  else if (requisitos.some((r) => r.length > 200))
+    campos.requisitos = "Cada requisito puede tener hasta 200 caracteres";
+  if (!Number.isInteger(plazo_dias) || plazo_dias < 1 || plazo_dias > 90)
+    campos.plazo_dias = "El plazo debe estar entre 1 y 90 días hábiles";
+  if (!tipo) campos.tipo = "Tipo no válido";
+  if (!instancia) campos.instancia = "Indica si atiende la UGEL o la DREA";
+  if (!prioridad) campos.prioridad = "Prioridad no válida";
+  if (!Number.isInteger(area_id) || area_id <= 0)
+    campos.area_id = "Selecciona el área responsable";
+
+  if (Object.keys(campos).length) return { ok: false, campos };
+  return {
+    ok: true,
+    data: {
+      nombre,
+      descripcion: descripcion || null,
+      requisitos,
+      plazo_dias,
+      tipo: tipo!,
+      instancia: instancia!,
+      prioridad: prioridad!,
+      area_id,
+    },
+  };
+}

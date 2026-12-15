@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlertIcon, PencilIcon, SearchIcon } from "lucide-react";
-import { toast } from "sonner";
+import { avisar } from "../lib/avisos";
 import { api } from "../lib/api";
 import type { Columna } from "../lib/exportar";
 import {
@@ -312,7 +312,7 @@ function Editar({
       }),
     });
     if (r.ok) {
-      toast.success("Usuario actualizado");
+      avisar.exito("Usuario actualizado", u.nombres);
       onCerrar(true);
     } else setError(await errorDe(r, "No se pudo guardar"));
   };
@@ -334,7 +334,10 @@ function Editar({
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo label="Rol">
-          <Seleccion value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+          <Seleccion
+            value={rol}
+            onChange={(e) => setRol(e.target.value as Rol)}
+          >
             {roles.map((r) => (
               <NativeSelectOption key={r} value={r}>
                 {ROL_LABEL[r]}
@@ -399,7 +402,10 @@ function CambiarEstado({
       body: JSON.stringify({ motivo }),
     });
     if (r.ok) {
-      toast.success(u.activo ? "Usuario desactivado" : "Usuario reactivado");
+      avisar.exito(
+        u.activo ? "Usuario desactivado" : "Usuario reactivado",
+        u.nombres,
+      );
       onCerrar(true);
     } else setError(await errorDe(r));
   };

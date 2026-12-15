@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FileSpreadsheetIcon, FileTextIcon } from "lucide-react";
-import { toast } from "sonner";
+import { avisar } from "../lib/avisos";
 import { exportarExcel, exportarPDF, type Columna } from "../lib/exportar";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -20,7 +20,8 @@ export function BotonesExportar<T>({
   const [ocupado, setOcupado] = useState<"" | "xlsx" | "pdf">("");
   const ejecutar = async (tipo: "xlsx" | "pdf") => {
     setOcupado(tipo);
-    try {
+    const formato = tipo === "xlsx" ? "Excel" : "PDF";
+    const trabajo = (async () => {
       const filas = await obtener();
       await (tipo === "xlsx" ? exportarExcel : exportarPDF)(
         nombre,
@@ -28,9 +29,22 @@ export function BotonesExportar<T>({
         columnas,
         filas,
       );
-      toast.success(`Se exportaron ${filas.length} registros`);
+      return filas.length;
+    })();
+    try {
+      await avisar.promesa(trabajo, {
+        cargando: `Generando ${formato}…`,
+        exito: (n) => ({
+          title: `${formato} listo`,
+          description: `${n} registros exportados.`,
+        }),
+        error: () => ({
+          title: "No se pudo generar el archivo",
+          description: "Revisa tu conexión e inténtalo de nuevo.",
+        }),
+      });
     } catch {
-      toast.error("No se pudo generar el archivo");
+      // el aviso de error ya se mostró
     } finally {
       setOcupado("");
     }

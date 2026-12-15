@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { CircleAlertIcon, MailIcon, PhoneIcon } from "lucide-react";
-import { toast } from "sonner";
+import { avisar } from "../lib/avisos";
 import { api } from "../lib/api";
 import type { Columna } from "../lib/exportar";
 import {
@@ -271,7 +271,7 @@ function Detalle({
     });
     setOcupado(false);
     if (r.ok) {
-      toast.success(MENSAJE_EXITO[accion] ?? "Listo");
+      avisar.exito(MENSAJE_EXITO[accion] ?? "Listo", s.nombres);
       onCerrar(true);
     } else setError(await errorDe(r));
   };
@@ -510,7 +510,10 @@ function Aprobar({
       <h4 className="text-sm font-medium">Aprobar y asignar</h4>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo label="Rol a asignar">
-          <Seleccion value={rol} onChange={(e) => setRol(e.target.value as Rol)}>
+          <Seleccion
+            value={rol}
+            onChange={(e) => setRol(e.target.value as Rol)}
+          >
             {roles.map((r) => (
               <NativeSelectOption key={r} value={r}>
                 {ROL_LABEL[r]}
@@ -554,7 +557,10 @@ function Aprobar({
         {conIE && ieId === "nueva" && (
           <>
             <Campo label="Nivel">
-              <Seleccion value={nivel} onChange={(e) => setNivel(e.target.value)}>
+              <Seleccion
+                value={nivel}
+                onChange={(e) => setNivel(e.target.value)}
+              >
                 {NIVELES.map((n) => (
                   <NativeSelectOption key={n}>{n}</NativeSelectOption>
                 ))}

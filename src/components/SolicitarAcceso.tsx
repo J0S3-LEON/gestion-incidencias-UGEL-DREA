@@ -5,7 +5,7 @@ import {
   CircleCheckIcon,
   CopyIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { avisar } from "../lib/avisos";
 import type { Ugel } from "../lib/tipos";
 import { PantallaAcceso } from "./Login";
 import { Campo, Seleccion } from "./comun";
@@ -105,7 +105,7 @@ export function SolicitarAcceso({ onVolver }: { onVolver: () => void }) {
             onClick={() =>
               navigator.clipboard
                 .writeText(codigo)
-                .then(() => toast.success("Código copiado"))
+                .then(() => avisar.exito("Código copiado", codigo))
             }
           >
             {codigo} <CopyIcon className="size-4 text-muted-foreground" />
